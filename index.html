@@ -523,8 +523,8 @@ const D={
   canvas:{30:'30 ס״מ',40:'40 ס״מ',50:'50 ס״מ',70:'70 ס״מ'}
 };
 const ROUND=new Set(['burgundy','burgheavy','champagne','rhone','provence']),COLD=new Set(['white','rose','sparkling','orange','dessert']);
-D.lcolor={paper:['צבע הנייר',''],ivory:['שנהב','#efe6d3'],stone:['אבן','#d6d0c4'],black:['שחור','#151412'],bordeaux:['בורדו','#46141f'],navy:['כחול לילה','#1b2333'],olive:['זית','#3b4330']};
-const LCOL=p=>(D.lcolor[p.lcolor]||D.lcolor.paper)[1],DARKL=c=>{if(!c)return false;const n=parseInt(c.slice(1),16);return((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)<110;};
+D.lcolor={auto:['מותאם לציור',''],paper:['צבע הנייר',''],ivory:['שנהב','#efe6d3'],stone:['אבן','#d6d0c4'],black:['שחור','#151412'],bordeaux:['בורדו','#46141f'],navy:['כחול לילה','#1b2333'],olive:['זית','#3b4330']};
+const LCOL=p=>p.lcolor==='auto'?(p.lbg||''):(D.lcolor[p.lcolor]||D.lcolor.paper)[1],DARKL=c=>{if(!c)return false;const n=parseInt(c.slice(1),16);return((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)<110;};
 const FSER="'Bellefair','Frank Ruhl Libre',serif",FHAND="'Gveret Levin','Bellefair',cursive";
 const ARTDIV=['gallery','hommage','darkband','painted'];
 const nm=(k,v)=>{const x=D[k][v];return Array.isArray(x)?x[0]:(x&&x.l)||x};
@@ -588,7 +588,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=52,APPDATE='03.12.2026';
+const APPVER=53,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -766,8 +766,14 @@ function paintBox(p,a){
 }
 function paintImg(p,a){const b=paintBox(p,a);return`<image data-paint="1" href="${p.painting}" x="${b.x}" y="${b.y}" width="${b.iw}" height="${b.ih}" preserveAspectRatio="none"/>`;}
 function paintCrop(p){const a=geo(p).art,b=paintBox(p,a),f=n=>Math.round(n*100);return{vw:f(a.w/b.iw),vh:f(a.h/b.ih),l:f((a.x-b.x)/b.iw),t:f((a.y-b.y)/b.ih)};}
-function setAR(p){if(!p.painting)return;const im=new Image();im.onload=()=>{if(S.p.painting===p.painting){S.p.paintAR=im.width/im.height;persist();refreshMock();}};im.src=p.painting;}
+function setAR(p){if(!p.painting)return;paintBg(p.painting).then(c=>{if(S.p.painting===p.painting){S.p.lbg=c;persist();render(true);}});const im=new Image();im.onload=()=>{if(S.p.painting===p.painting){S.p.paintAR=im.width/im.height;persist();refreshMock();}};im.src=p.painting;}
 /* פריסות אומנותיות: טקסט בפונט עדין (Bellefair) וחתימה בכתב יד (Gveret Levin) */
+/* צבע הרקע של הציור: ממוצע של שולי התמונה, מעט מוחלש כדי שיתאים לנייר */
+function paintBg(src){return new Promise(r=>{if(!src)return r('');const i=new Image();i.onload=()=>{try{const c=document.createElement('canvas'),W=c.width=60,H=c.height=Math.max(8,Math.round(60*i.height/i.width)),x=c.getContext('2d');x.drawImage(i,0,0,W,H);
+  const d=x.getImageData(0,0,W,H).data;let R=0,G=0,B=0,n=0;const at=(u,v)=>{const k=(v*W+u)*4;R+=d[k];G+=d[k+1];B+=d[k+2];n++;};
+  for(let u=0;u<W;u++){for(let v=0;v<3;v++){at(u,v);}}for(let v=0;v<H;v++){for(let u=0;u<3;u++){at(u,v);at(W-1-u,v);}}
+  const m=c=>Math.round(c/n),mix=(c,t)=>Math.round(c+(t-c)*.12),L=(R/n*.3+G/n*.59+B/n*.11)>110?255:0;
+  r('#'+[m(R),m(G),m(B)].map(c=>mix(c,L).toString(16).padStart(2,'0')).join(''));}catch(e){r('');}};i.onerror=()=>r('');i.src=src;});}
 function artText(p,g,ink,dark,id,rev){
   const a=g.art,t=g.type,w=p.w,cx=t.x+t.w/2,gold=dark||p.division==='darkband',foil=rev>=5&&p.enh.includes('foil');
   const nameFill=(gold||foil)?`url(#${id}au)`:ink,soft=dark?'#cdbf9f':'#6b645a',artist=esc(p.artist||'ארז אהרון');
@@ -793,10 +799,10 @@ function artText(p,g,ink,dark,id,rev){
     s+=T(cx,t.y+t.h*.58,n,esc(p.name),{f:`url(#${id}au)`})+T(cx,t.y+t.h*.58+n*.85,Math.min(2.8,t.w/15),esc(p.winery),{f:'#cdbf9f',ls:.6})+T(cx,t.y+t.h*.58+n*.85+3.6,Math.min(2.6,t.w/15),esc(p.vintage),{f:'#cdbf9f',ltr:1,ls:.4});
     s+=`<path d="M${a.x} ${a.y}H${a.x+a.w}" stroke="url(#${id}au)" stroke-width=".35"/>`;
   }else if(p.division==='painted'){
-    const n=ns(t.h*.32),y=t.y+t.h*.55;
-    s+=`<defs><filter id="${id}sh" x="-20%" y="-50%" width="140%" height="200%"><feDropShadow dx="0" dy=".25" stdDeviation=".5" flood-color="#000" flood-opacity=".6"/></filter></defs><g filter="url(#${id}sh)">`
-      +T(cx,y-n*.9,Math.min(2.6,t.w/15),esc(p.winery),{f:'#fbf6ea',ls:.6})+T(cx,y,n,esc(p.name),{f:'#fbf6ea'})+T(cx,y+Math.min(n*.7,5),Math.min(2.6,t.w/15),esc(p.vintage),{f:'#fbf6ea',ltr:1,ls:.4})
-      +T(a.x+a.w-2.5,g.reg.y-1.5,Math.max(2.2,w/26),artist,{a:'end',f:'#fbf6ea',ff:FHAND})+'</g>';
+    const n=ns(t.h*.32),y=t.y+t.h*.55,lt=p.lbg&&!DARKL(p.lbg),fc=lt?'#2a241e':'#fbf6ea',sh=lt?'#fff':'#000';
+    s+=`<defs><filter id="${id}sh" x="-20%" y="-50%" width="140%" height="200%"><feDropShadow dx="0" dy=".25" stdDeviation=".5" flood-color="${sh}" flood-opacity="${lt?.5:.6}"/></filter></defs><g filter="url(#${id}sh)">`
+      +T(cx,y-n*.9,Math.min(2.6,t.w/15),esc(p.winery),{f:fc,ls:.6})+T(cx,y,n,esc(p.name),{f:fc})+T(cx,y+Math.min(n*.7,5),Math.min(2.6,t.w/15),esc(p.vintage),{f:fc,ltr:1,ls:.4})
+      +T(a.x+2.5,g.reg.y-1.5,Math.max(2.2,w/26),artist,{a:'start',f:fc,ff:FHAND})+'</g>';
   }
   return s;
 }
@@ -827,8 +833,8 @@ function labelInner(p,g,rev,id){
       <text x="${cx}" y="${cy}" font-size="${ns}" text-anchor="middle" fill="${foil?`url(#${id}au)`:ink}" style="font-family:var(--display);font-weight:900">${esc(p.name)}</text>
       <text x="${cx}" y="${cy+Math.min(ns*.7,5)}" font-size="${Math.min(2.8,t.w/14)}" text-anchor="middle" fill="${ink}" direction="ltr" style="font-family:var(--mono)">${esc(p.vintage)}</text>`;
     }
-    const onArt=p.division==='painted',rc=onArt||dark?'#f3ead8':'#55504a';
-    if(onArt)s+=`<rect x="0" y="${g.reg.y}" width="${w}" height="${g.reg.h+1}" fill="#000" opacity=".28"/>`;
+    const onArt=p.division==='painted',lt=onArt&&p.lbg&&!DARKL(p.lbg),rc=lt?'#2a241e':onArt||dark?'#f3ead8':'#55504a';
+    if(onArt)s+=`<rect x="0" y="${g.reg.y}" width="${w}" height="${g.reg.h+1}" fill="${lt?'#fff':'#000'}" opacity="${lt?.35:.28}"/>`;
     s+=`<path d="M${g.reg.x} ${g.reg.y}H${g.reg.x+g.reg.w}" stroke="${onArt||dark?'#c9b98f':'#8d877c'}" stroke-width=".2" opacity="${onArt?0:1}"/><text x="${w/2}" y="${g.reg.y+g.reg.h*.68}" font-size="${Math.min(2.1,g.reg.h*.42,w/30)}" text-anchor="middle" fill="${rc}" style="font-family:var(--body)">${esc(p.abv)}% אלכ׳ · 750 מ״ל · מכיל סולפיטים</text>`;
   }
   return s+'</g>';
@@ -1242,6 +1248,18 @@ function endShoot(ok){stopTimers();if(!ok||!$('sh-bar')){$('layer').innerHTML=''
 const VARS=[['landscape','p2','copper'],['band','p10','tin'],['circle','p11','burgundy'],['square','p13','burgundy'],['oval','p8','gold'],
 ['shield','p6','copper'],['arch','p4','gold'],['gothic','p7','white'],['hexagon','p9','tin'],['octagon','p12','red'],['cartouche','p5','gold'],
 ['strip','p1','white'],['scallop','p3','green'],['wave','p10','tin',1.8,0,.25]];
+/* 4 דוגמאות אומנותיות: כל פריסה עם ציור שמדבר בשפה שלה. [פריסה, ציור, צבע תווית, פקק, שם, בציר, הקדשה, זום, הזזה] */
+const ARTS=[['gallery','p8','auto','gold','שיבולת','2024','',1,0],['hommage','p13','auto','burgundy','גפן','2024','לחוט האדום שבין הכרם לבד',1,0],
+['darkband','p3','olive','gold','חורשה','2023','',1,0],['painted','p6','auto','copper','כותנה','2024','',1.5,1]];
+async function makeArtSamples(){
+  if(S.artBusy)return;S.artBusy=true;render(true);const t0=Date.now(),win=(S.started&&S.p.winery)||'יקב רמת הגולן';let n=S.items.reduce((m,x)=>Math.max(m,x.n||0),0);
+  for(const[k,a]of ARTS.entries()){const[division,f,lcolor,capsule,name,vintage,dedic,pz,px]=a;
+    const im=new Image();im.src='/Portal/img/'+f+'.jpg';try{await im.decode();}catch(e){continue;}
+    const p=fixp(Object.assign(clone(DEF),{wine:'red',bottle:'bordeaux',glass:'dark',closure:'screw',capsule,cut:'rect',division,lcolor,paper:'felt',name,winery:win,vintage,dedic,pz,px,py:0}));
+    p.painting=shrink(im,900,.86);p.paintAR=im.width/im.height;p.lbg=await paintBg(p.painting);[p.w,p.h]=recDims(p);p.typeH=recType(p);normalize(p);
+    p.id='a'+(t0+k).toString(36);p.c=t0+k;p.code=nextCode(p.wine);p.num=nextNum();p.title=name+' · '+{gallery:'גלריה',hommage:'הקדשה',darkband:'רקע כהה',painted:'ציור עוטף'}[division];
+    S.items.push({id:p.id,n:++n,c:p.c,t:p.c,step:8,p});}
+  S.artBusy=false;S.gmsg='נוספו 4 דוגמאות אומנותיות לפרויקטים. כל אחת פתוחה לעריכה.';persist();render(true);}
 async function makeVariants(){
   if(S.varBusy)return;S.varBusy=true;S.varMsg='מכינים 14 גרסאות…';render(true);
   syncProject();const base=clone(S.p),pics={};
@@ -1648,7 +1666,7 @@ function footer(){
 function render(keep){
   const f=keep&&document.activeElement?document.activeElement.id:null;
   uid=0;header();
-  $('view').innerHTML={home:vHome,build:vBuild,gallery:vGallery,saved:()=>`<h2>פרויקטים</h2><p class="lead">כל תווית נשמרת אוטומטית עם השלב שבו עצרתם. "להמשיך" מחזיר בדיוק לשם.</p><button class="btn wide" data-action="newproj" style="margin-bottom:6px">+ תווית חדשה</button>${(()=>{const n=S.items.filter(it=>!S.thumbs[it.id]).length;return canShoot()&&n?`<button class="btn alt wide" data-action="pcont" style="margin-bottom:6px">להמשיך לצלם את מה שלא צולם (${n})</button>${S.gmsg?`<p class="note" role="status">${esc(S.gmsg)}</p>`:''}`:'';})()}${itemsHtml()}<div class="sec"><h2>הציורים שלכם</h2><p class="lead" style="font-size:13.5px">הציורים משותפים לכל הפרויקטים ותמיד זמינים לבחירה. אפשר להעלות עד 20 בבת אחת.</p>${UPALL()}${S.note&&S.view==='saved'?`<p class="lead" style="font-size:13.5px">${esc(S.note)}</p>`:''}${S.uploads.length?uploadsHtml():'<p class="lead">עוד לא הועלו ציורים.</p>'}</div>`}[S.view]();
+  $('view').innerHTML={home:vHome,build:vBuild,gallery:vGallery,saved:()=>`<h2>פרויקטים</h2><p class="lead">כל תווית נשמרת אוטומטית עם השלב שבו עצרתם. "להמשיך" מחזיר בדיוק לשם.</p><button class="btn wide" data-action="newproj" style="margin-bottom:6px">+ תווית חדשה</button><button class="btn alt wide sm" data-action="artsamples" style="margin-bottom:6px" ${S.artBusy?'disabled':''}>${S.artBusy?'מכינים…':'להוסיף 4 דוגמאות אומנותיות'}</button>${(()=>{const n=S.items.filter(it=>!S.thumbs[it.id]).length;return canShoot()&&n?`<button class="btn alt wide" data-action="pcont" style="margin-bottom:6px">להמשיך לצלם את מה שלא צולם (${n})</button>${S.gmsg?`<p class="note" role="status">${esc(S.gmsg)}</p>`:''}`:'';})()}${itemsHtml()}<div class="sec"><h2>הציורים שלכם</h2><p class="lead" style="font-size:13.5px">הציורים משותפים לכל הפרויקטים ותמיד זמינים לבחירה. אפשר להעלות עד 20 בבת אחת.</p>${UPALL()}${S.note&&S.view==='saved'?`<p class="lead" style="font-size:13.5px">${esc(S.note)}</p>`:''}${S.uploads.length?uploadsHtml():'<p class="lead">עוד לא הועלו ציורים.</p>'}</div>`}[S.view]();
   footer();
   if(f&&$(f))$(f).focus({preventScroll:true});
 }
@@ -1700,7 +1718,7 @@ const ACT={
     try{localStorage.removeItem(KD);localStorage.removeItem(KI);}catch(e){}
     await tx('kv','readwrite',s=>s.clear());await tx('uploads','readwrite',s=>s.clear());
     Object.assign(S,{view:'home',step:1,p:clone(DEF),started:false,shot:false,photo:'',items:[],uploads:[],note:'',tab:'shot',resetAsk:false});render();},matrix:()=>openMatrix(),
-  pick:e=>{setParam(e.dataset.k,e.dataset.n?+e.dataset.v:e.dataset.v);render(true);},
+  pick:e=>{setParam(e.dataset.k,e.dataset.n?+e.dataset.v:e.dataset.v);render(true);if(e.dataset.k==='lcolor'&&e.dataset.v==='auto')paintBg(S.p.painting).then(c=>{S.p.lbg=c;persist();render(true);});},
   toggle:e=>{const k=e.dataset.k,v=e.dataset.v,c=S.p[k];let n=c.includes(v)?c.filter(x=>x!==v):[...c,v];if(k==='sFocus'&&n.length>2)n=n.slice(-2);setParam(k,n);render(true);},
   own:e=>{S.p.own=S.p.own===e.dataset.v?'':e.dataset.v;persist();render(true);const t=$('vision');if(t)t.focus();},
   clearvision:()=>{S.p.vision='';persist();render(true);const t=$('vision');if(t)t.focus();},
@@ -1720,7 +1738,7 @@ const ACT={
   copyprompt:()=>copy(photoPrompt(S.p),'התיאור הועתק.'),
   pshoot:e=>gShootAll([e.dataset.id],true),pcont:()=>gShootAll([...S.items].filter(it=>!S.thumbs[it.id]).sort((a,b)=>(a.c||0)-(b.c||0)).map(it=>it.id)),
   gcont:e=>{const v=e.dataset.v;gShootAll([...S.items].filter(it=>gcat(it.p)===v&&!S.thumbs[it.id]).sort((a,b)=>(a.c||0)-(b.c||0)).map(it=>it.id));},
-  variants:()=>makeVariants(),varshoot:e=>{if(e.dataset.go){S.varAsk=false;gShootAll(S.varIds);}else{S.varAsk=!S.varAsk;render(true);}},
+  variants:()=>makeVariants(),artsamples:()=>makeArtSamples(),varshoot:e=>{if(e.dataset.go){S.varAsk=false;gShootAll(S.varIds);}else{S.varAsk=!S.varAsk;render(true);}},
   newver:()=>{syncProject();S.hist=[];S.hsel=0;const now=Date.now(),p=clone(S.p);p.id='w'+now.toString(36);p.c=now;p.code=nextCode(p.wine);p.num=nextNum();p.title=BNAME(p.num);S.items.push({id:p.id,n:S.items.reduce((m,x)=>Math.max(m,x.n||0),0)+1,c:now,t:now,step:S.step,p:clone(p)});S.p=p;persist();render();say('נשמרה גרסה חדשה בפרויקטים, והיא הפתוחה עכשיו.');},
   realshot:()=>realShot(),engine:()=>openEngine(),clearphoto:()=>{S.photo='';render();},pv:e=>{S.pv=e.dataset.v;render(true);},
   gpdf:()=>catalogPdf(),pdfopen:()=>pdfOpen(),pdfsave:()=>pdfSave(),pdfshare:()=>pdfShare(),gtab:e=>{S.gtab=e.dataset.v;S.gmsg='';render(true);},gopen:e=>gOpen(e.dataset.id),gzoom:(e,ev)=>{ev&&ev.stopPropagation();zoomOpen(e.dataset.id);},gclose:()=>{S.lb='';$('layer').innerHTML='';},
