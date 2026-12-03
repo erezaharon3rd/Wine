@@ -584,7 +584,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=48,APPDATE='03.12.2026';
+const APPVER=49,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1170,6 +1170,25 @@ function stopTimers(){if(SH){SH.iv.forEach(x=>{clearInterval(x);clearTimeout(x);
 function endShoot(ok){stopTimers();if(!ok||!$('sh-bar')){$('layer').innerHTML='';return Promise.resolve();}
   $('sh-bar').style.width='100%';$('sh-stage').textContent='הצילום מוכן. הנה הבקבוק שלכם';
   return new Promise(r=>setTimeout(()=>{$('layer').innerHTML='';r();},900));}
+/* ── 14 גרסאות לבקבוק הפתוח: אותו בקבוק, נייר, פקק וטקסט. כל גרסה בצורת תווית אחרת עם ציור שמתאים לה,
+   וצבע פקק שמתאים לציור. [צורת תווית, ציור, צבע פקק, זום, הזזה אופקית, הזזה אנכית] */
+const VARS=[['landscape','p2','copper'],['band','p10','tin'],['circle','p11','burgundy'],['square','p13','burgundy'],['oval','p8','gold'],
+['shield','p6','copper'],['arch','p4','gold'],['gothic','p7','white'],['hexagon','p9','tin'],['octagon','p12','red'],['cartouche','p5','gold'],
+['strip','p1','white'],['scallop','p3','green'],['wave','p10','tin',1.8,0,.25]];
+async function makeVariants(){
+  if(S.varBusy)return;S.varBusy=true;S.varMsg='מכינים 14 גרסאות…';render(true);
+  syncProject();const base=clone(S.p),pics={};
+  const load=f=>new Promise(r=>{const i=new Image();i.onload=()=>{try{r({data:shrink(i,900,.86),ar:i.width/i.height});}catch(e){r(null);}};i.onerror=()=>r(null);i.src='/Portal/img/'+f+'.jpg';});
+  for(const v of VARS)if(!pics[v[1]])pics[v[1]]=await load(v[1]);
+  if(VARS.some(v=>!pics[v[1]])){S.varBusy=false;S.varMsg='לא הצלחנו לטעון את הציורים. כדאי לבדוק את החיבור ולנסות שוב.';render(true);return;}
+  const t0=Date.now(),ids=[],bt=base.title||base.name||'';let n=S.items.reduce((m,x)=>Math.max(m,x.n||0),0);
+  VARS.forEach((v,k)=>{const[cut0,f,cap,pz,px,py]=v,pt=pics[f],cut=cut0===base.cut?'rect':cut0;
+    const p=fixp(Object.assign(clone(base),{cut,capsule:cap,painting:pt.data,paintAR:pt.ar,bank:'',pz:pz||1,px:px||0,py:py||0}));
+    [p.w,p.h]=recDims(p);p.typeH=recType(p);normalize(p);
+    p.id='v'+(t0+k).toString(36);p.c=t0+k;p.code=nextCode(p.wine);p.num=nextNum();p.title=bt?bt+' '+(k+2):BNAME(p.num);
+    S.items.push({id:p.id,n:++n,c:p.c,t:p.c,step:8,p});ids.push(p.id);});
+  S.varIds=ids;S.varBusy=false;S.varMsg='נוצרו 14 פרויקטים חדשים. כל אחד נפתח לעריכה מהגלריה או מרשימת הפרויקטים.';persist();render(true);
+}
 /* ── NOF: 30 ready designs (red, white, rosé) built on the studio paintings ── */
 const NOF_TITLES=["כוכב הכותנה", "החורשה", "סגול עמוק", "שדה חרוש", "שיבולת", "בין החוטים", "טיפות", "ענף לבן", "הלקט", "ענף תלוי", "גל ראשון", "שיבולת זהב", "אופק", "אריח", "צל אלון", "טורקיז", "כותנה על ענף", "ענן כותנה", "כוכב לבן", "חוט דק", "לילך", "חוט אדום", "קצף", "פרח תלוי", "מרפסת", "חותם", "חלון", "שדה פתוח", "טיפה ורודה", "קיץ בחורשה"];
 const NOF_PAINT=['_DSC1428_1_small (1).jpg','_DSC1460_small.jpg','_DSC1470_small.jpg','_DSF0143-Edit (1).jpg','_DSF0146-Edit (1).jpg','_DSF0149-Edit (1).jpg','_DSF1430-Edit.jpg','_DSF1431-Edit (1).jpg','_DSF1446-Edit (1).jpg','_DSF1708-Edit.jpg','_DSF8346-Edit-1.jpg','_DSF83542 (1).jpg'];
@@ -1245,6 +1264,11 @@ function vGallery(){
     :`<p class="lead">עוד אין כאן עיצובים מהסוג הזה.</p>`}
   ${canShoot()&&miss?`<div class="gbatch"><p>ל־${miss} עיצובים עוד אין צילום אמיתי, ובינתיים מוצגת ההדמיה.</p><button class="btn alt sm" data-action="gshootall">לצלם את כולם, אחד אחרי השני</button>${S.gshootAsk?`<p class="minor">${miss} צילומים ב־${HQ()}. כל צילום נספר בחשבון Google ולוקח עד דקה. <button class="link" data-action="gshootall" data-go="1">כן, להתחיל</button></p>`:''}</div>`:''}`;
 }
+function varHtml(can){const left=(S.varIds||[]).filter(id=>S.items.some(x=>x.id===id)&&!S.thumbs[id]).length;
+  return`<div class="gbatch"><p>14 בקבוקים זהים לזה, כל אחד בצורת תווית אחרת עם ציור שמתאים לה ופקק בצבע שמתאים לציור. כל אחד נשמר כפרויקט שאפשר לערוך.</p>
+  <button class="btn alt sm" data-action="variants" ${S.varBusy?'disabled':''}>${S.varBusy?'מכינים…':'ליצור 14 גרסאות'}</button>
+  ${S.varMsg?`<p class="minor" role="status">${esc(S.varMsg)}</p>`:''}
+  ${can&&left?`<p class="minor"><button class="link" data-action="varshoot">לצלם את ${left} הגרסאות</button>${S.varAsk?` · ${left} צילומים ב־${HQ()}, כל אחד נספר במכסה ולוקח עד דקה. <button class="link" data-action="varshoot" data-go="1">כן, להתחיל</button>`:''}</p>`:''}</div>`;}
 async function gFull(id){const h=await readHist(id);return h[0]?h[0].data:'';}
 async function gOpen(id){const it=S.items.find(x=>x.id===id);if(!it)return;S.lb=id;S.lbDel=false;
   const draw=src=>{$('layer').innerHTML=`<div class="lb" role="dialog" aria-modal="true" aria-label="${esc(it.p.name)}">
@@ -1260,8 +1284,8 @@ async function gShare(id){const it=S.items.find(x=>x.id===id);if(!it)return;let 
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
 async function gDelete(id){tx('kv','readwrite',s=>s.delete('phs:'+id));tx('kv','readwrite',s=>s.delete('ph:'+id));delete S.thumbs[id];saveThumbs();
   S.items=S.items.filter(x=>x.id!==id);if(S.p.id===id){S.p=clone(DEF);S.started=false;S.photo='';S.hist=[];}persist();$('layer').innerHTML='';S.lb='';render(true);}
-async function gShootAll(){
-  const todo=S.items.filter(it=>!S.thumbs[it.id]).map(it=>it.id);if(!todo.length)return;
+async function gShootAll(only){
+  const todo=(only||S.items.filter(it=>!S.thumbs[it.id]).map(it=>it.id)).filter(id=>!S.thumbs[id]);if(!todo.length)return;
   const keep={p:S.p,photo:S.photo,hist:S.hist,hsel:S.hsel};S.gstop=false;let done=0,fail=0,last='';const failed=[];
   for(let i=0;i<todo.length&&!S.gstop;i++){const it=S.items.find(x=>x.id===todo[i]);if(!it)continue;
     S.p=fixp(Object.assign(clone(DEF),clone(it.p)));S.photo='';S.hist=[];
@@ -1533,8 +1557,8 @@ function vSummary(all){
     const A=(act,ic,t,x)=>`<button class="tool" data-action="${act}" ${x||''}>${ICO[ic]}<span>${t}</span></button>`;
     if(S.photo)body=`<div class="seg" role="tablist" aria-label="תצוגה"><button role="tab" aria-selected="${pv}" data-action="pv" data-v="photo">צילום</button><button role="tab" aria-selected="${!pv}" data-action="pv" data-v="mock">הדמיה</button></div>
       ${pv?`<div class="mock big" data-hold="cur"><img class="photo" src="${S.photo}" alt="צילום סטודיו של הבקבוק והתווית"></div>`:`<div data-hold="cur">${mockHtml(true)}</div>`}${S.p.painting?`<p class="holdhint">לחיצה ארוכה על הבקבוק מציגה את הציור המקורי</p>`:''}${err}
-      <div class="tools">${A('share','share','לשתף')}${A('dlphoto','dl','להוריד')}${A('realshot','cam','צילום חדש',blocking?'disabled':'')}${A('newver','copy','גרסה חדשה')}</div>`;
-    else if(can)body=`${mockHtml(true)}${err}${blocking?block:`<button class="btn wide" data-action="realshot">לצלם את הבקבוק</button>`}<div class="tools">${A('share','share','לשתף')}${A('dlsvg','dl','להוריד',S.caps.downloads?'':'hidden')}${A('newver','copy','גרסה חדשה')}</div>`;
+      <div class="tools">${A('share','share','לשתף')}${A('dlphoto','dl','להוריד')}${A('realshot','cam','צילום חדש',blocking?'disabled':'')}${A('newver','copy','גרסה חדשה')}</div>${varHtml(can)}`;
+    else if(can)body=`${mockHtml(true)}${err}${blocking?block:`<button class="btn wide" data-action="realshot">לצלם את הבקבוק</button>`}<div class="tools">${A('share','share','לשתף')}${A('dlsvg','dl','להוריד',S.caps.downloads?'':'hidden')}${A('newver','copy','גרסה חדשה')}</div>${varHtml(can)}`;
     else body=`${mockHtml(S.shot)}${S.shot?`<div class="tools">${A('share','share','לשתף')}${A('shoot','cam','הדמיה מחדש')}${A('newver','copy','גרסה חדשה')}${A('dlsvg','dl','להוריד',S.caps.downloads?'':'hidden')}</div>`:`<button class="btn wide" data-action="shoot" ${blocking?'disabled':''}>להפיק הדמיה ולשמור</button>${block}`}`;
     if(can)body+=`<div class="qrow"><span>איכות הצילום הבא</span><div class="seg sm" role="radiogroup" aria-label="איכות הצילום"><button role="radio" aria-selected="${HQ()==='2K'}" data-action="hq" data-v="2K">גבוהה · 2K</button><button role="radio" aria-selected="${HQ()==='4K'}" data-action="hq" data-v="4K">מרבית · 4K</button></div></div>`;
     body+=histHtml();
@@ -1627,6 +1651,7 @@ const ACT={
   dlbrief:()=>dl('label-brief.md',briefMd(S.p)),
   dlsvg:()=>dl('label-studio.svg',scene(S.p,8,'x').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/var\(--display\)/g,'serif').replace(/var\(--body\)/g,'sans-serif').replace(/var\(--mono\)/g,'monospace')),
   copyprompt:()=>copy(photoPrompt(S.p),'התיאור הועתק.'),
+  variants:()=>makeVariants(),varshoot:e=>{if(e.dataset.go){S.varAsk=false;gShootAll(S.varIds);}else{S.varAsk=!S.varAsk;render(true);}},
   newver:()=>{syncProject();S.hist=[];S.hsel=0;const now=Date.now(),p=clone(S.p);p.id='w'+now.toString(36);p.c=now;p.code=nextCode(p.wine);p.num=nextNum();p.title=BNAME(p.num);S.items.push({id:p.id,n:S.items.reduce((m,x)=>Math.max(m,x.n||0),0)+1,c:now,t:now,step:S.step,p:clone(p)});S.p=p;persist();render();say('נשמרה גרסה חדשה בפרויקטים, והיא הפתוחה עכשיו.');},
   realshot:()=>realShot(),engine:()=>openEngine(),clearphoto:()=>{S.photo='';render();},pv:e=>{S.pv=e.dataset.v;render(true);},
   gpdf:()=>catalogPdf(),pdfopen:()=>pdfOpen(),pdfsave:()=>pdfSave(),pdfshare:()=>pdfShare(),gtab:e=>{S.gtab=e.dataset.v;S.gmsg='';render(true);},gopen:e=>gOpen(e.dataset.id),gzoom:(e,ev)=>{ev&&ev.stopPropagation();zoomOpen(e.dataset.id);},gclose:()=>{S.lb='';$('layer').innerHTML='';},
