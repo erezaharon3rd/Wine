@@ -6,7 +6,7 @@
 <title>Grape Arts</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Hebrew:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bellefair&family=Gveret+Levin&family=Frank+Ruhl+Libre:wght@500;900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Hebrew:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: one 430px phone column. Quiet studio greys everywhere;
    the only colour is the red wool thread, used for what is chosen. */
@@ -503,7 +503,7 @@ const D={
   closure:{capsule:'פקק שעם וקפסולה',wax:'פקק שעם וטבילת שעווה',bare:'פקק שעם חשוף',screw:'פקק הברגה',glass:'פקק זכוכית',sparkling:'פקק פטרייה וכלוב תיל',crown:'פקק כתר'},
   capsule:{black:['שחור','#18181a'],burgundy:['בורדו','#5b1220'],red:['אדום','#a3161f'],gold:['זהב','#b8943f'],copper:['נחושת','#a8643a'],tin:['כסוף','#b3b7bb'],white:['לבן','#e9e6df'],green:['ירוק','#2f4a35']},
   cut:{rect:'מלבן עומד',landscape:'מלבן שוכב',rounded:'מלבן מעוגל',square:'ריבוע',oval:'אליפסה',circle:'עיגול',shield:'מגן',arch:'קשת עליונה',gothic:'קשת מחודדת',octagon:'פינות קטומות',cartouche:'פינות קעורות',scallop:'שוליים מסולסלים',hexagon:'משושה',strip:'רצועה גבוהה',band:'פס רחב',full:'גוף מלא',slant:'חיתוך אלכסוני',wave:'קו גלי',torn:'קצה קרוע',diamond:'מעוין'},
-  division:{top:'ציור למעלה, אותיות למטה',full:'ציור על כל התווית',window:'חלון ממוסגר',medallion:'מדליון עגול',side:'ציור בצד, אותיות לצידו',minimal:'ציור קטן, הרבה נייר'},
+  division:{gallery:'גלריה: ציור למעלה וחתימת האמן מתחתיו',hommage:'הקדשה בכתב יד מעל הציור',darkband:'שם בזהב על רקע כהה, ציור בתחתית',painted:'ציור שעוטף את כל התווית',top:'ציור למעלה, אותיות למטה',full:'ציור על כל התווית',window:'חלון ממוסגר',medallion:'מדליון עגול',side:'ציור בצד, אותיות לצידו',minimal:'ציור קטן, הרבה נייר'},
   paper:{
     smooth:{l:'כותנה חלקה',c:'#f5f1e7',f:[.9,.9,1,.5,-.33]},
     felt:{l:'כותנה מרוקעת',c:'#f2ecdf',f:[.35,.35,2,1.1,-.42]},
@@ -523,6 +523,10 @@ const D={
   canvas:{30:'30 ס״מ',40:'40 ס״מ',50:'50 ס״מ',70:'70 ס״מ'}
 };
 const ROUND=new Set(['burgundy','burgheavy','champagne','rhone','provence']),COLD=new Set(['white','rose','sparkling','orange','dessert']);
+D.lcolor={paper:['צבע הנייר',''],ivory:['שנהב','#efe6d3'],stone:['אבן','#d6d0c4'],black:['שחור','#151412'],bordeaux:['בורדו','#46141f'],navy:['כחול לילה','#1b2333'],olive:['זית','#3b4330']};
+const LCOL=p=>(D.lcolor[p.lcolor]||D.lcolor.paper)[1],DARKL=c=>{if(!c)return false;const n=parseInt(c.slice(1),16);return((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)<110;};
+const FSER="'Bellefair','Frank Ruhl Libre',serif",FHAND="'Gveret Levin','Bellefair',cursive";
+const ARTDIV=['gallery','hommage','darkband','painted'];
 const nm=(k,v)=>{const x=D[k][v];return Array.isArray(x)?x[0]:(x&&x.l)||x};
 const LIGHT={
   chiaroscuro:{a:'#17110d',b:'#3b2a1b',g:'#241a12',f:'#4a2f1c',fl:'#e0b27a',ac:'#7a2a1c'},
@@ -534,7 +538,7 @@ const LIGHT={
 const WHY={
   bottle:{bordeaux:'בקבוק בורדו ישר ודפנותיו שטוחות, ולכן הוא נושא תווית גבוהה וגדולה בלי קמטים.',burgundy:'בקבוק בורגון מתעגל מוקדם בכתפיים, ולכן התווית נמוכה וצרה יותר.',champagne:'בקבוק שמפניה רחב ועבה, והתווית יושבת נמוך וקטנה יחסית.',alsace:'בקבוק אלזס גבוה ודק, ומתאים לתווית צרה וגבוהה.',rhone:'בקבוק רון משופע בכתפיים, ולכן התווית יושבת נמוך יחסית.',heavy:'בקבוק בורדו כבד משדר יוקרה ונושא תווית גדולה.',provence:'בקבוק פרובנס צר במותן, ולכן התווית קטנה וצרה.',port:'בקבוק פורט נמוך ורחב, עם מקום לתווית גדולה.',burgheavy:'בקבוק בורגון רחב וכבד משדר יוקרה, והתווית בו נמוכה.',slim:'בקבוק קינוח צר וגבוה, ולכן התווית צרה.'},
   cut:{landscape:'מלבן שוכב נותן לציור פורמט של נוף רחב, כמו חלון פנורמי.',rounded:'מלבן עם פינות מעוגלות רכות נראה ידידותי ונקי, ומחזיק טוב בהדבקה.',gothic:'קשת מחודדת מזכירה חלון של מנזר ונותנת לתווית אופי היסטורי.',cartouche:'פינות קעורות הן צורה קלאסית של תווית ישנה, מוקפדת ואלגנטית.',scallop:'שוליים מסולסלים מזכירים תוויות בורדו ישנות ומוסיפים קישוט עדין.',full:'תווית גוף מלא מכסה כמעט את כל הבקבוק, והציור הופך לעטיפה של הבקבוק כולו.',slant:'חיתוך אלכסוני שובר את הסימטריה ומושך את העין על המדף.',wave:'קו עליון גלי רך ומודרני, ומתאים לציור עם תנועה.',torn:'קצה קרוע נותן תחושה של נייר אמנות בעבודת יד.',diamond:'מעוין הוא צורה נועזת ונדירה, שבולטת מיד בין מלבנים.',rect:'מלבן עומד נותן לציור את השטח הרציף הגדול ביותר.',square:'ריבוע נראה שקט ומודרני, ומשאיר הרבה זכוכית גלויה.',arch:'קשת עליונה נותנת תחושה של חלון או שער ומרככת את התווית.',oval:'אליפסה קלאסית ורכה, אבל היא חותכת את פינות הציור.',strip:'רצועה גבוהה וצרה מדגישה את גובה הבקבוק.',band:'פס רחב ונמוך עוטף את הבקבוק ונותן לציור פורמט פנורמי.',circle:'עיגול נראה כמו חותם, והציור במרכזו.',shield:'צורת מגן מזכירה סמל משפחתי ומוסיפה מסורת.',octagon:'פינות קטומות נותנות מראה של תווית ישנה ומוקפדת.',hexagon:'משושה הוא צורה לא שגרתית שבולטת על המדף.'},
-  division:{top:'הציור מקבל את רוב התווית והשם יושב מתחתיו על נייר נקי. כך קוראים את השם בקלות ורואים את הציור בלי הפרעה.',full:'הציור ממלא את כל התווית והשם יושב עליו. זו הבחירה הדרמטית ביותר, והיא מחייבת אזור שקט בציור מאחורי האותיות.',window:'הציור יושב בתוך מסגרת נייר, כמו תמונה תלויה על קיר.',medallion:'ציור עגול קטן במרכז, כמו חותם. הנייר והאותיות מובילים.',side:'הציור תופס חצי תווית והאותיות לצידו. פריסה לא שגרתית שבולטת על המדף.',minimal:'ציור קטן והרבה נייר ריק. משדר איפוק ויוקרה.'},
+  division:{gallery:'הציור תופס את החלק העליון מקצה לקצה. מתחתיו שורה קטנה עם שם האמן בכתב יד, ומתחת לה שם היין באות עדינה. כמו תווית של אספנים.',hommage:'שורת הקדשה בכתב יד מעל הציור, ומתחתיו שם היין. משדר מחווה לאמן ולרגע שבו היין נעשה.',darkband:'החלק העליון כהה, עם השם והסמל בזהב, והציור כפס צבעוני בתחתית. דרמטי ובולט על המדף.',painted:'הציור מכסה את כל התווית, והאותיות קטנות ועדינות עליו. התווית נראית כמו יצירה, לא כמו מוצר.',top:'הציור מקבל את רוב התווית והשם יושב מתחתיו על נייר נקי. כך קוראים את השם בקלות ורואים את הציור בלי הפרעה.',full:'הציור ממלא את כל התווית והשם יושב עליו. זו הבחירה הדרמטית ביותר, והיא מחייבת אזור שקט בציור מאחורי האותיות.',window:'הציור יושב בתוך מסגרת נייר, כמו תמונה תלויה על קיר.',medallion:'ציור עגול קטן במרכז, כמו חותם. הנייר והאותיות מובילים.',side:'הציור תופס חצי תווית והאותיות לצידו. פריסה לא שגרתית שבולטת על המדף.',minimal:'ציור קטן והרבה נייר ריק. משדר איפוק ויוקרה.'},
   paper:{smooth:'כותנה חלקה שומרת על הפרטים הקטנים של הציור.',felt:'כותנה מרוקעת נותנת מגע של נייר אמנות ועדיין מדפיסה חד.',deep:'ריקוע עמוק מורגש מאוד ביד, אבל מטשטש פרטים עדינים.',laid:'פסי הוורז׳ה מזכירים נייר מכתבים ישן ומוסיפים אופי קלאסי.',heavy:'כותנה עבה מרגישה יוקרתית, אבל היא קשיחה ומתקשה להתעגל על בקבוק.',wet:'נייר עמיד במים לא מתקלף ולא מתפורר בדלי קרח או במקרר.'},
   print:{indigo:'דפוס דיגיטלי מתאים לסדרות קטנות ושומר על פרטים, אבל אזורים כהים מאוד נוטים להיסתם.',cmyk:'אופסט בארבעה צבעים נותן מעברים רכים, אבל אדום עז יוצא בו מעט עמום.',pantone:'צבע פנטון נוסף מדפיס את האדום של החוט בדיו משלו, ולכן הוא נשאר זוהר.',silk:'דפוס משי מניח שכבת צבע עבה ומורגשת. הוא מתאים לכתמים ברורים ולא לפרטים קטנים.',tbd:'בית הדפוס עוד לא נבחר, ולכן הקובץ מוכן בתקן שמתאים לכל שיטה.'},
   light:{chiaroscuro:'אור אחד חזק מתוך חושך יוצר דרמה ועומק.',golden:'אור שקיעה חם מחמיא לעור, לאדמה ולענבים.',north:'אור רך ואחיד, שקט וקריא גם בגודל קטן.',back:'אור מאחור הופך את הדמות לצללית ברורה שנקראת מרחוק.',noon:'אור צהריים חד וצללים קצרים, תחושה של קיץ ישראלי.',candle:'אור נר קטן וחם, אינטימי מאוד.'},
@@ -578,13 +582,13 @@ const SOURCES=[
 ];
 const PH={};
 const STEPS=['היין והבקבוק','צורת התווית','מידות והדבקה','ציור מול אותיות','נייר והדפסה','מה מציירים','האור והחוט האדום','התוצאה'];
-const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:'capsule',sFocus:[],own:'',vision:'',pz:1,px:0,py:0,paintAR:0,sHuman:'hint',sUnique:'',sPick:1,subjectText:'',title:'',code:'',cut:'rect',w:90,h:110,margin:4,labeler:'auto',division:'top',typeH:30,regH:8,
+const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:'capsule',sFocus:[],own:'',vision:'',pz:1,px:0,py:0,paintAR:0,sHuman:'hint',sUnique:'',sPick:1,subjectText:'',title:'',code:'',lcolor:'paper',artist:'ארז אהרון',dedic:'',cut:'rect',w:90,h:110,margin:4,labeler:'auto',division:'top',typeH:30,regH:8,
   winery:'יקב גבעת הינשוף',name:'לילה לבן',vintage:'2024',abv:'13.5',paper:'felt',print:'tbd',enh:[],exp:[],subject:'vine',light:'noon',temp:'warm',thread:'hint',detail:'medium',moment:'holiday',canvas:40,painting:'',seed:1};
 
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=51,APPDATE='03.12.2026';
+const APPVER=52,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -651,7 +655,7 @@ function recDims(p){
   if(p.cut==='strip')h=Math.min(h,pn-8);
   return[Math.round(w),Math.round(h)];
 }
-function recType(p){return Math.round(p.h*({top:.27,full:.24,window:.26,medallion:.28,side:.27,minimal:.32}[p.division]));}
+function recType(p){return Math.round(p.h*({gallery:.4,hommage:.36,darkband:.36,painted:.16,top:.27,full:.24,window:.26,medallion:.28,side:.27,minimal:.32}[p.division]));}
 function setParam(k,v){
   const p=S.p;p[k]=v;if(k==='painting'){p.bank='';p.pz=1;p.px=0;p.py=0;p.paintAR=0;if(v)setAR(p);}S.shot=false;S.photo='';if(k[0]==='s')applyStory(p);
   if(k==='bottle'||k==='cut'){[p.w,p.h]=recDims(p);p.typeH=recType(p);}
@@ -666,7 +670,11 @@ function geo(p){
   const B=D.bottle[p.bottle],r=B.d/2,circ=Math.PI*B.d,{w,h}=p,m=p.margin,tH=p.typeH,rH=p.regH;
   const R=p.labeler==='auto'?1.5:0,bp=h*({shield:.14,hexagon:.17,circle:.1,oval:.06,diamond:.24,scallop:.05,torn:.04,slant:.1,cartouche:.03}[p.cut]||0),ib=h-m-rH-bp;
   let art,type;
-  if(p.division==='full'){art={x:m,y:m,w:w-2*m,h:ib-m};type={x:m+2,y:ib-tH,w:w-2*m-4,h:tH-2,over:true};}
+  if(p.division==='gallery'){art={x:m,y:m,w:w-2*m,h:ib-tH-m};type={x:m,y:ib-tH,w:w-2*m,h:tH};}
+  else if(p.division==='hommage'){const dl=Math.max(5,h*.09);art={x:m+3,y:m+dl,w:w-2*m-6,h:ib-tH-m-dl};type={x:m,y:ib-tH,w:w-2*m,h:tH,dl};}
+  else if(p.division==='darkband'){type={x:m,y:m,w:w-2*m,h:tH};art={x:m,y:m+tH,w:w-2*m,h:ib-tH-m};}
+  else if(p.division==='painted'){art={x:0,y:0,w,h};type={x:m,y:ib-tH,w:w-2*m,h:tH,over:true,clear:true};}
+  else if(p.division==='full'){art={x:m,y:m,w:w-2*m,h:ib-m};type={x:m+2,y:ib-tH,w:w-2*m-4,h:tH-2,over:true};}
   else if(p.division==='window'){const i=m+6;art={x:i,y:i,w:w-2*i,h:ib-tH-i};type={x:m,y:ib-tH,w:w-2*m,h:tH};}
   else if(p.division==='medallion'){const dia=Math.min(w-2*m-12,ib-tH-m-6);art={x:(w-dia)/2,y:m+4,w:dia,h:dia,round:true};type={x:m,y:ib-tH,w:w-2*m,h:tH};}
   else if(p.division==='side'){const aw=(w-2*m)*.5;art={x:m,y:m,w:aw,h:ib-m};type={x:m+aw+2,y:m,w:w-2*m-aw-2,h:ib-m};}
@@ -759,12 +767,45 @@ function paintBox(p,a){
 function paintImg(p,a){const b=paintBox(p,a);return`<image data-paint="1" href="${p.painting}" x="${b.x}" y="${b.y}" width="${b.iw}" height="${b.ih}" preserveAspectRatio="none"/>`;}
 function paintCrop(p){const a=geo(p).art,b=paintBox(p,a),f=n=>Math.round(n*100);return{vw:f(a.w/b.iw),vh:f(a.h/b.ih),l:f((a.x-b.x)/b.iw),t:f((a.y-b.y)/b.ih)};}
 function setAR(p){if(!p.painting)return;const im=new Image();im.onload=()=>{if(S.p.painting===p.painting){S.p.paintAR=im.width/im.height;persist();refreshMock();}};im.src=p.painting;}
+/* פריסות אומנותיות: טקסט בפונט עדין (Bellefair) וחתימה בכתב יד (Gveret Levin) */
+function artText(p,g,ink,dark,id,rev){
+  const a=g.art,t=g.type,w=p.w,cx=t.x+t.w/2,gold=dark||p.division==='darkband',foil=rev>=5&&p.enh.includes('foil');
+  const nameFill=(gold||foil)?`url(#${id}au)`:ink,soft=dark?'#cdbf9f':'#6b645a',artist=esc(p.artist||'ארז אהרון');
+  const T=(x,y,fs,txt,o)=>`<text x="${x}" y="${y}" font-size="${fs}" text-anchor="${(o&&o.a)||'middle'}" fill="${(o&&o.f)||ink}" ${o&&o.ls?`letter-spacing="${o.ls}"`:''} ${o&&o.ltr?'direction="ltr"':''} style="font-family:${(o&&o.ff)||FSER}">${txt}</text>`;
+  const ns=(hh)=>Math.max(3,Math.min(hh,t.w/(Math.max(p.name.length,3)*.62),14));
+  let s='';
+  if(p.division==='gallery'){
+    const cap=Math.max(1.6,Math.min(2.4,w/32)),cy=a.y+a.h+cap*1.5;
+    s+=T(a.x+a.w-.5,cy,cap,'ציור מקורי',{a:'end',f:soft})+T(a.x+.5,cy+.3,cap*1.7,artist,{a:'start',f:soft,ff:FHAND});
+    const top=cy+cap*1.2,rest=t.y+t.h-top,n=ns(rest*.34);
+    s+=T(cx,top+rest*.22,Math.min(2.8,t.w/15),esc(p.winery),{ls:.6})+T(cx,top+rest*.22+n*1.15,n,esc(p.name),{f:nameFill})+T(cx,top+rest*.22+n*1.15+Math.min(n*.75,5),Math.min(2.8,t.w/14),esc(p.vintage),{ltr:1,ls:.4});
+  }else if(p.division==='hommage'){
+    const dl=t.dl,ds=Math.min(dl*.62,t.w/(Math.max((p.dedic||'').length||12,8)*.42));
+    s+=T(w/2,a.y-dl*.28,ds,esc(p.dedic||('מוקדש לבציר '+(p.vintage||''))),{ff:FHAND,f:soft});
+    const cap=Math.max(1.5,Math.min(2.1,w/36));
+    s+=T(w/2,a.y+a.h+cap*1.5,cap,`${artist} · שמן על בד`,{f:soft,ls:.3});
+    const top=a.y+a.h+cap*2.3,rest=t.y+t.h-top,n=ns(rest*.38);
+    s+=T(cx,top+rest*.2,Math.min(2.8,t.w/15),esc(p.winery),{ls:.6})+T(cx,top+rest*.2+n*1.15,n,esc(p.name),{f:nameFill})+T(cx,top+rest*.2+n*1.15+Math.min(n*.75,5),Math.min(2.8,t.w/14),esc(p.vintage),{ltr:1,ls:.4});
+  }else if(p.division==='darkband'){
+    const r=Math.min(t.h*.14,t.w*.09),ey=t.y+t.h*.24;
+    s+=`<g fill="none" stroke="url(#${id}au)" stroke-width="${r*.06}"><circle cx="${cx}" cy="${ey}" r="${r}"/><circle cx="${cx}" cy="${ey}" r="${r*.82}"/></g>`+T(cx,ey+r*.36,r*1.05,esc((p.name||'נ').trim().charAt(0)),{f:`url(#${id}au)`});
+    const n=ns(t.h*.24);
+    s+=T(cx,t.y+t.h*.58,n,esc(p.name),{f:`url(#${id}au)`})+T(cx,t.y+t.h*.58+n*.85,Math.min(2.8,t.w/15),esc(p.winery),{f:'#cdbf9f',ls:.6})+T(cx,t.y+t.h*.58+n*.85+3.6,Math.min(2.6,t.w/15),esc(p.vintage),{f:'#cdbf9f',ltr:1,ls:.4});
+    s+=`<path d="M${a.x} ${a.y}H${a.x+a.w}" stroke="url(#${id}au)" stroke-width=".35"/>`;
+  }else if(p.division==='painted'){
+    const n=ns(t.h*.32),y=t.y+t.h*.55;
+    s+=`<defs><filter id="${id}sh" x="-20%" y="-50%" width="140%" height="200%"><feDropShadow dx="0" dy=".25" stdDeviation=".5" flood-color="#000" flood-opacity=".6"/></filter></defs><g filter="url(#${id}sh)">`
+      +T(cx,y-n*.9,Math.min(2.6,t.w/15),esc(p.winery),{f:'#fbf6ea',ls:.6})+T(cx,y,n,esc(p.name),{f:'#fbf6ea'})+T(cx,y+Math.min(n*.7,5),Math.min(2.6,t.w/15),esc(p.vintage),{f:'#fbf6ea',ltr:1,ls:.4})
+      +T(a.x+a.w-2.5,g.reg.y-1.5,Math.max(2.2,w/26),artist,{a:'end',f:'#fbf6ea',ff:FHAND})+'</g>';
+  }
+  return s;
+}
 function labelInner(p,g,rev,id){
-  const{w,h}=p,sd=shapeD(p.cut,0,0,w,h,g.R),a=g.art,t=g.type,P=D.paper[p.paper],ink='#27231f';
+  const{w,h}=p,sd=shapeD(p.cut,0,0,w,h,g.R),a=g.art,t=g.type,P=D.paper[p.paper],LC=LCOL(p)||(p.division==='darkband'?'#151412':''),dark=DARKL(LC),ink=dark?'#eadfc6':'#27231f',bgc=LC||(rev>=5?P.c:'#f8f6f1');
   if(rev<2)return`<path d="${sd}" fill="none" stroke="#fff" stroke-width=".6" stroke-dasharray="2.2 2" opacity=".65"/>`;
   let s=`<defs><clipPath id="${id}lc"><path d="${sd}"/></clipPath>${a.round?`<clipPath id="${id}ac"><circle cx="${a.x+a.w/2}" cy="${a.y+a.h/2}" r="${a.w/2}"/></clipPath>`:`<clipPath id="${id}ac"><rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}"/></clipPath>`}
     ${rev>=5?noise(id+'pn','#8a7a5c',...P.f):''}<linearGradient id="${id}au" x2="0" y2="1"><stop stop-color="#e6c873"/><stop offset=".5" stop-color="#a8822e"/><stop offset="1" stop-color="#e0bf68"/></linearGradient></defs>`;
-  s+=`<path d="${sd}" fill="${rev>=5?P.c:'#f8f6f1'}"/>`;
+  s+=`<path d="${sd}" fill="${bgc}"/>`;
   if(rev>=5)s+=`<g clip-path="url(#${id}lc)"><rect width="${w}" height="${h}" filter="url(#${id}pn)" opacity=".55"/>${p.paper==='laid'?Array.from({length:Math.ceil(w/3)},(_,i)=>`<path d="M${i*3+1} 0V${h}" stroke="#a89878" stroke-width=".15" opacity=".5"/>`).join(''):''}</g>`;
   s+=`<g clip-path="url(#${id}lc)">`;
   if(rev>=3&&p.margin>0&&rev<6)s+=`<rect x="${p.margin}" y="${p.margin}" width="${w-2*p.margin}" height="${h-2*p.margin}" fill="none" stroke="#9b958a" stroke-width=".3" stroke-dasharray="1.5 1.2"/>`;
@@ -776,8 +817,9 @@ function labelInner(p,g,rev,id){
       const box=a.round?`<circle cx="${a.x+a.w/2}" cy="${a.y+a.h/2}" r="${a.w/2}" fill="#e7e1d3" stroke="#aaa294" stroke-width=".4" stroke-dasharray="2 1.4"/>`:`<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="#e7e1d3" stroke="#aaa294" stroke-width=".4" stroke-dasharray="2 1.4"/>`;
       s+=box+`<g clip-path="url(#${id}ac)"><path d="M${a.x} ${a.y}L${a.x+a.w} ${a.y+a.h}M${a.x+a.w} ${a.y}L${a.x} ${a.y+a.h}" stroke="#bdb5a6" stroke-width=".3"/></g>`;
     }
-    if(t.over)s+=`<rect x="${t.x-2}" y="${t.y}" width="${t.w+4}" height="${t.h+2}" fill="${rev>=5?P.c:'#f8f6f1'}" opacity=".8"/>`;
-    if(t.h>8&&t.w>10){
+    if(t.over&&!t.clear)s+=`<rect x="${t.x-2}" y="${t.y}" width="${t.w+4}" height="${t.h+2}" fill="${bgc}" opacity=".8"/>`;
+    if(ARTDIV.includes(p.division))s+=artText(p,g,ink,dark,id,rev);
+    else if(t.h>8&&t.w>10){
       const cx=t.x+t.w/2,ns=Math.max(2.6,Math.min(t.h*.34,t.w/(Math.max(p.name.length,3)*.58),13)),cy=t.y+t.h/2+ns*.2;
       const foil=rev>=5&&p.enh.includes('foil'),emb=rev>=5&&p.enh.includes('emboss');
       s+=`<text x="${cx}" y="${cy-ns*1.05}" font-size="${Math.min(3,t.w/13)}" text-anchor="middle" fill="${ink}" letter-spacing=".25" style="font-family:var(--body)">${esc(p.winery)}</text>
@@ -785,7 +827,9 @@ function labelInner(p,g,rev,id){
       <text x="${cx}" y="${cy}" font-size="${ns}" text-anchor="middle" fill="${foil?`url(#${id}au)`:ink}" style="font-family:var(--display);font-weight:900">${esc(p.name)}</text>
       <text x="${cx}" y="${cy+Math.min(ns*.7,5)}" font-size="${Math.min(2.8,t.w/14)}" text-anchor="middle" fill="${ink}" direction="ltr" style="font-family:var(--mono)">${esc(p.vintage)}</text>`;
     }
-    s+=`<path d="M${g.reg.x} ${g.reg.y}H${g.reg.x+g.reg.w}" stroke="#8d877c" stroke-width=".2"/><text x="${w/2}" y="${g.reg.y+g.reg.h*.68}" font-size="${Math.min(2.1,g.reg.h*.42,w/30)}" text-anchor="middle" fill="#55504a" style="font-family:var(--body)">${esc(p.abv)}% אלכ׳ · 750 מ״ל · מכיל סולפיטים</text>`;
+    const onArt=p.division==='painted',rc=onArt||dark?'#f3ead8':'#55504a';
+    if(onArt)s+=`<rect x="0" y="${g.reg.y}" width="${w}" height="${g.reg.h+1}" fill="#000" opacity=".28"/>`;
+    s+=`<path d="M${g.reg.x} ${g.reg.y}H${g.reg.x+g.reg.w}" stroke="${onArt||dark?'#c9b98f':'#8d877c'}" stroke-width=".2" opacity="${onArt?0:1}"/><text x="${w/2}" y="${g.reg.y+g.reg.h*.68}" font-size="${Math.min(2.1,g.reg.h*.42,w/30)}" text-anchor="middle" fill="${rc}" style="font-family:var(--body)">${esc(p.abv)}% אלכ׳ · 750 מ״ל · מכיל סולפיטים</text>`;
   }
   return s+'</g>';
 }
@@ -841,6 +885,10 @@ function vis(spec,pid){
     else if(t==='medallion')inner=art(x+12,y+8,22,22,1)+lines(x,y+42,w);
     else if(t==='emboss')inner=`<circle cx="${x+w/2}" cy="${y+20}" r="12" fill="#f3efe6" stroke="#fff" stroke-width="1.6"/><circle cx="${x+w/2+.8}" cy="${y+20.8}" r="12" fill="none" stroke="#b9b2a2" stroke-width="1"/>`+lines(x,y+42,w);
     else if(t==='prestige')return wrap(paperBg+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#161614"/><rect x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" fill="none" stroke="#c9a24a" stroke-width=".8"/><circle cx="${x+w/2}" cy="${y+22}" r="8" fill="none" stroke="#c9a24a" stroke-width="1.2"/><rect x="${x+10}" y="${y+40}" width="${w-20}" height="4" fill="#c9a24a"/><rect x="${x+15}" y="${y+49}" width="${w-30}" height="2" fill="#8a7436"/>`);
+    else if(t==='gallery')inner=art(x+2,y+2,w-4,30)+`<rect x="${x+4}" y="${y+35}" width="12" height="1.4" fill="#8c867c"/><path d="M${x+w-16} ${y+36}q3-3 5 0t5 0" stroke="#3a3632" stroke-width=".8" fill="none"/>`+lines(x,y+44,w);
+    else if(t==='hommage')inner=`<path d="M${x+9} ${y+8}q4-4 8 0t8 0t8 0t8 0" stroke="#3a3632" stroke-width=".9" fill="none"/>`+art(x+5,y+13,w-10,26)+lines(x,y+46,w);
+    else if(t==='darkband')return wrap(paperBg+`<defs><linearGradient id="${id}" x2="1" y2="1"><stop stop-color="#d9903e"/><stop offset=".5" stop-color="#7a3a1e"/><stop offset="1" stop-color="#2a1c14"/></linearGradient></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#161614"/><circle cx="${x+w/2}" cy="${y+12}" r="5" fill="none" stroke="#c9a24a" stroke-width="1"/><rect x="${x+10}" y="${y+22}" width="${w-20}" height="4" fill="#c9a24a"/><rect x="${x+15}" y="${y+29}" width="${w-30}" height="2" fill="#8a7436"/><rect x="${x}" y="${y+38}" width="${w}" height="${h-38}" fill="url(#${id})"/>`);
+    else if(t==='painted')inner=art(x,y,w,h)+`<rect x="${x+12}" y="${y+46}" width="${w-24}" height="4" fill="#fbf6ea"/><rect x="${x+17}" y="${y+53}" width="${w-34}" height="2" fill="#fbf6ea"/>`;
     else if(t==='side')inner=art(x+3,y+3,(w-6)/2,h-6)+`<rect x="${x+w/2+3}" y="${y+22}" width="${w/2-8}" height="4" fill="#3a3632"/><rect x="${x+w/2+3}" y="${y+30}" width="${w/2-12}" height="2" fill="#8c867c"/>`;
     else inner=art(x+15,y+10,16,19)+lines(x,y+42,w);
     return wrap(`<defs><linearGradient id="${id}" x2="1" y2="1"><stop stop-color="#d9903e"/><stop offset=".5" stop-color="#7a3a1e"/><stop offset="1" stop-color="#2a1c14"/></linearGradient></defs>`+paperBg+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f8f6f1"/>`+inner);
@@ -870,6 +918,8 @@ function vis(spec,pid){
 }
 
 /* ═════════ 6. Wizard step definitions ═════════ */
+const DIVG=[['classic','קלאסי',['top','full','window','medallion','side','minimal']],['art','אומנותי',['gallery','hommage','darkband','painted']]];
+const divTab=p=>DIVG.find(g=>g[0]===S.divTab)||DIVG.find(g=>g[2].includes(p.division))||DIVG[0];
 const CUTG=[['common','נפוצות',['rect','landscape','rounded','square','oval','circle']],['classic','קלאסיות',['shield','arch','gothic','octagon','cartouche','scallop','hexagon']],['modern','מודרניות',['strip','band','full','slant','wave','torn','diamond']]];
 const opts=(k,v)=>Object.keys(D[k]).map(x=>[x,nm(k,x),v(x)]);
 const CHIPS=new Set(['wine','glass','closure','capsule','labeler','enh','exp','temp','detail','sFocus','sHuman']);
@@ -931,7 +981,10 @@ function stepGroups(n,p){
     {html:`<button class="link" data-action="rec">חזרה למידות המומלצות לבקבוק ולגזרה</button>`},
     {k:'labeler',t:'איך מדביקים את התוויות',term:'labeler',o:[['auto','במכונה, פינות מעוגלות','C:rect,round'],['manual','ביד, פינות חדות','C:rect,sharp']]}];
   if(n===4)return[
-    {k:'division',t:'כמה ציור וכמה אותיות',term:'net',o:opts('division',x=>'L:'+x)},
+    {html:`<div class="tabs ctabs" role="tablist" aria-label="סוגי פריסה">${DIVG.map(g=>`<button role="tab" aria-selected="${g===divTab(p)}" data-action="divtab" data-v="${g[0]}">${g[1]}${g[2].includes(p.division)?'<i class="cdot" aria-label="הפריסה שנבחרה כאן"></i>':''}</button>`).join('')}</div>`},
+    {k:'division',t:divTab(p)[0]==='art'?'פריסות בהשראת תוויות אמנים':'כמה ציור וכמה אותיות',term:'net',o:opts('division',x=>'L:'+x).filter(o=>divTab(p)[2].includes(o[0]))},
+    {k:'lcolor',t:'צבע התווית',o:opts('lcolor',x=>{const c=D.lcolor[x][1]||'#f3eee3';return`G:${c},${c},${c}`;})},
+    ...(ARTDIV.includes(p.division)?[{txt:[['artist','שם האמן על התווית'],...(p.division==='hommage'?[['dedic','שורת ההקדשה בכתב יד']]:[])]}]:[]),
     ...(p.division==='side'?[]:[{stp:'typeH',t:'גובה רצועת האותיות',u:'מ״מ',min:12,max:70}]),
     {stp:'regH',t:'גובה שורת הפרטים שבחוק',term:'reg',u:'מ״מ',min:5,max:16},
     {txt:[['title','שם הבקבוק בגלריה (לא מודפס)'],['winery','שם היקב'],['name','שם היין']]},{txt:[['vintage','בציר'],['abv','אלכוהול %']],two:1}];
@@ -1038,8 +1091,22 @@ function svgToPng(svg,w,h){return new Promise((res,rej)=>{const url=URL.createOb
   im.onload=()=>{try{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL('image/png').split(',')[1]);}catch(e){rej(e)}};
   im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('svg'))};im.src=url;});}
 const fixFonts=x=>x.replace(/var\(--display\)/g,"'Frank Ruhl Libre','Noto Serif Hebrew',serif").replace(/var\(--body\)/g,"'Noto Sans Hebrew',Arial,sans-serif").replace(/var\(--mono\)/g,'monospace');
-function labelPng(p){const g=geo(p),k=2000/Math.max(p.w,p.h),W=Math.round(p.w*k),H=Math.round(p.h*k);
-  return svgToPng(fixFonts(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${p.w} ${p.h}">${labelInner(p,g,8,'fl')}</svg>`),W,H);}
+const FONTC={};
+async function embedFonts(svg){
+  const txt=[...new Set((svg.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"')+'0123456789').replace(/\s/g,''))].join('');
+  const fams=[['Frank Ruhl Libre','Frank+Ruhl+Libre:wght@900'],['Bellefair','Bellefair'],['Gveret Levin','Gveret+Levin']].filter(f=>svg.includes(f[0]));
+  let css='';
+  for(const[f,q]of fams){const key=q+'|'+txt;try{if(!FONTC[key]){
+      const c=await (await fetch(`https://fonts.googleapis.com/css2?family=${q}&text=${encodeURIComponent(txt)}`)).text();
+      let out='';for(const m of c.matchAll(/@font-face\s*{([^}]*)}/g)){const u=(m[1].match(/url\(([^)]+)\)/)||[])[1],wt=(m[1].match(/font-weight:\s*(\d+)/)||[])[1]||'400';if(!u)continue;
+        const b=await (await fetch(u)).blob(),d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b);});
+        out+=`@font-face{font-family:'${f}';font-weight:${wt};src:url(${d});}`;}
+      FONTC[key]=out;}css+=FONTC[key];}catch(e){}}
+  return css?svg.replace('>',`><style>${css}</style>`):svg;
+}
+async function labelPng(p){const g=geo(p),k=2000/Math.max(p.w,p.h),W=Math.round(p.w*k),H=Math.round(p.h*k);
+  const svg=await embedFonts(fixFonts(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${p.w} ${p.h}">${labelInner(p,g,8,'fl')}</svg>`));
+  return svgToPng(svg,W,H);}
 const HQ=()=>{try{return localStorage.getItem('wl-hq')==='4K'?'4K':'2K';}catch(e){return'2K';}};
 const toJpeg=d=>new Promise(r=>{const i=new Image();i.onload=()=>{try{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0);r(c.toDataURL('image/jpeg',.93));}catch(e){r(d);}};i.onerror=()=>r(d);i.src=d;});
 const sceneSvg=p=>scene(p,8,'x').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1140" ').replace(/var\(--display\)/g,'serif').replace(/var\(--body\)/g,'sans-serif').replace(/var\(--mono\)/g,'monospace');
@@ -1659,7 +1726,7 @@ const ACT={
   gpdf:()=>catalogPdf(),pdfopen:()=>pdfOpen(),pdfsave:()=>pdfSave(),pdfshare:()=>pdfShare(),gtab:e=>{S.gtab=e.dataset.v;S.gmsg='';render(true);},gopen:e=>gOpen(e.dataset.id),gzoom:(e,ev)=>{ev&&ev.stopPropagation();zoomOpen(e.dataset.id);},gclose:()=>{S.lb='';$('layer').innerHTML='';},
   gedit:e=>{const id=e.dataset.id;S.lb='';$('layer').innerHTML='';ACT.edit({dataset:{id}});},gshare:e=>gShare(e.dataset.id),
   gdel:e=>{const id=e.dataset.id;if(S.lbDel){S.lbDel=false;gDelete(id);}else{S.lbDel=true;const x=$('lb-del');if(x)x.textContent='למחוק באמת?';setTimeout(()=>{S.lbDel=false;const y=$('lb-del');if(y)y.textContent='מחיקה';},4000);}},
-  gshootall:e=>{if(e.dataset.go){S.gshootAsk=false;gShootAll();}else{S.gshootAsk=!S.gshootAsk;render(true);}},gstop:()=>{S.gstop=true;const b=$('gstop');if(b)b.textContent='עוצרים אחרי הצילום הזה…';},hq:e=>{try{localStorage.setItem('wl-hq',e.dataset.v);}catch(x){}render(true);},cuttab:e=>{S.cutTab=e.dataset.v;render(true);},hpick:e=>{const x=S.hist.find(h=>h.t===+e.dataset.t);if(x){S.photo=x.data;S.hsel=x.t;S.pv='photo';S.shot=true;S.hdelAsk=false;render(true);}},hdel:()=>{if(S.hdelAsk){S.hdelAsk=false;delPhoto(S.hsel);}else{S.hdelAsk=true;render(true);setTimeout(()=>{if(S.hdelAsk){S.hdelAsk=false;render(true);}},4000);}},
+  gshootall:e=>{if(e.dataset.go){S.gshootAsk=false;gShootAll();}else{S.gshootAsk=!S.gshootAsk;render(true);}},gstop:()=>{S.gstop=true;const b=$('gstop');if(b)b.textContent='עוצרים אחרי הצילום הזה…';},hq:e=>{try{localStorage.setItem('wl-hq',e.dataset.v);}catch(x){}render(true);},cuttab:e=>{S.cutTab=e.dataset.v;render(true);},divtab:e=>{S.divTab=e.dataset.v;render(true);},hpick:e=>{const x=S.hist.find(h=>h.t===+e.dataset.t);if(x){S.photo=x.data;S.hsel=x.t;S.pv='photo';S.shot=true;S.hdelAsk=false;render(true);}},hdel:()=>{if(S.hdelAsk){S.hdelAsk=false;delPhoto(S.hsel);}else{S.hdelAsk=true;render(true);setTimeout(()=>{if(S.hdelAsk){S.hdelAsk=false;render(true);}},4000);}},
   emodel:e=>{const x=engine();x.model=e.dataset.m;saveEngine(x);openEngine('המודל נבחר.',true);},
   etest:async()=>{const key=$('ekey').value.trim();if(!key){openEngine('כדאי להדביק קודם את המפתח.');return;}
     const x=Object.assign(engine(),{key});saveEngine(x);$('emsg').innerHTML='<p class="note">בודקים את החיבור…</p>';
