@@ -117,6 +117,7 @@ function creds(){const em=(document.getElementById('lem')?.value||'').trim().toL
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){document.getElementById('lemf')?.classList.add('bad');document.getElementById('lemerr').hidden=false;ok=false}
   if(pw.length<8){document.getElementById('lpwf')?.classList.add('bad');document.getElementById('lpwerr').hidden=false;ok=false}
   if(!ok)return null;LV.email=em;return {email:em,password:pw}}
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('.login .fld.bad');if(!f)return;f.classList.remove('bad');const er=f.querySelector('.err');if(er)er.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='lem'||e.target.id==='lpw')A.lin();else if(e.target.id==='lph'){e.preventDefault();A.lsms()}else if(e.target.id==='lotp'){e.preventDefault();A.lotpok()}});
 /* קוד של 6 ספרות שהודבק או מולא אוטומטית: נכנסים מיד */
 document.addEventListener('input',e=>{if(e.target.id==='lotp'&&e.target.value.replace(/\D/g,'').length===6)A.lotpok()});
