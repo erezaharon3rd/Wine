@@ -584,7 +584,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=49,APPDATE='03.12.2026';
+const APPVER=50,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1187,7 +1187,7 @@ async function makeVariants(){
     [p.w,p.h]=recDims(p);p.typeH=recType(p);normalize(p);
     p.id='v'+(t0+k).toString(36);p.c=t0+k;p.code=nextCode(p.wine);p.num=nextNum();p.title=bt?bt+' '+(k+2):BNAME(p.num);
     S.items.push({id:p.id,n:++n,c:p.c,t:p.c,step:8,p});ids.push(p.id);});
-  S.varIds=ids;S.varBusy=false;S.varMsg='נוצרו 14 פרויקטים חדשים. כל אחד נפתח לעריכה מהגלריה או מרשימת הפרויקטים.';persist();render(true);
+  S.varIds=ids;try{localStorage.setItem('wl-varids',JSON.stringify(ids));}catch(e){}S.varBusy=false;S.varMsg='נוצרו 14 פרויקטים חדשים. כל אחד נפתח לעריכה מהגלריה או מרשימת הפרויקטים.';persist();render(true);
 }
 /* ── NOF: 30 ready designs (red, white, rosé) built on the studio paintings ── */
 const NOF_TITLES=["כוכב הכותנה", "החורשה", "סגול עמוק", "שדה חרוש", "שיבולת", "בין החוטים", "טיפות", "ענף לבן", "הלקט", "ענף תלוי", "גל ראשון", "שיבולת זהב", "אופק", "אריח", "צל אלון", "טורקיז", "כותנה על ענף", "ענן כותנה", "כוכב לבן", "חוט דק", "לילך", "חוט אדום", "קצף", "פרח תלוי", "מרפסת", "חותם", "חלון", "שדה פתוח", "טיפה ורודה", "קיץ בחורשה"];
@@ -1262,13 +1262,13 @@ function vGallery(){
   <div class="tabs ctabs" role="tablist" aria-label="סוג היין">${cats.map(c=>`<button role="tab" aria-selected="${c[0]===cur}" data-action="gtab" data-v="${c[0]}">${c[1]} <span class="num gcount">${S.items.filter(it=>gcat(it.p)===c[0]).length}</span></button>`).join('')}</div>
   ${list.length?`<div class="ggrid">${list.map(it=>`<div class="gcell" role="button" tabindex="0" data-action="gopen" data-id="${it.id}" aria-label="לפתוח את ${esc(it.p.title||it.p.name)}, ${esc(it.p.winery)}">${S.thumbs[it.id]?`<img src="${S.thumbs[it.id]}" alt="">`:`<span class="gmock">${scene(it.p,8,'g'+it.id)}</span><i class="gtag">הדמיה</i>`}<span class="gcode num">${esc(it.p.code||'')}</span><span class="gcap"><b>${esc(it.p.title||it.p.name)}</b><small>${it.p.title?esc(it.p.name)+' · ':''}${esc(it.p.winery)}</small></span>${it.p.painting?`<button class="gzoom" data-action="gzoom" data-id="${it.id}" aria-label="להציג את הציור המקורי">${ICO.zoom}</button>`:''}</div>`).join('')}</div>`
     :`<p class="lead">עוד אין כאן עיצובים מהסוג הזה.</p>`}
-  ${canShoot()&&miss?`<div class="gbatch"><p>ל־${miss} עיצובים עוד אין צילום אמיתי, ובינתיים מוצגת ההדמיה.</p><button class="btn alt sm" data-action="gshootall">לצלם את כולם, אחד אחרי השני</button>${S.gshootAsk?`<p class="minor">${miss} צילומים ב־${HQ()}. כל צילום נספר בחשבון Google ולוקח עד דקה. <button class="link" data-action="gshootall" data-go="1">כן, להתחיל</button></p>`:''}</div>`:''}`;
+  ${canShoot()&&miss?`<div class="gbatch"><p>ל־${miss} עיצובים עוד אין צילום אמיתי, ובינתיים מוצגת ההדמיה.</p>${(()=>{const t=list.filter(it=>!S.thumbs[it.id]),c=cats.find(x=>x[0]===cur)[1];return t.length?`<button class="btn sm" data-action="gcont" data-v="${cur}">להמשיך לצלם רק את מה שלא צולם ב${c} (${t.length})</button><p class="minor">מצלם לפי הסדר, מהראשון שעוד אין לו צילום. מה שכבר צולם לא מצולם שוב.</p>`:'';})()}<button class="btn alt sm" data-action="gshootall">לצלם את כל מה שלא צולם, בכל הסוגים</button>${S.gshootAsk?`<p class="minor">${miss} צילומים ב־${HQ()}. כל צילום נספר בחשבון Google ולוקח עד דקה. <button class="link" data-action="gshootall" data-go="1">כן, להתחיל</button></p>`:''}</div>`:''}`;
 }
-function varHtml(can){const left=(S.varIds||[]).filter(id=>S.items.some(x=>x.id===id)&&!S.thumbs[id]).length;
+function varHtml(can){if(!S.varIds){try{S.varIds=JSON.parse(localStorage.getItem('wl-varids')||'null')||[];}catch(e){S.varIds=[];}}const left=(S.varIds||[]).filter(id=>S.items.some(x=>x.id===id)&&!S.thumbs[id]).length;
   return`<div class="gbatch"><p>14 בקבוקים זהים לזה, כל אחד בצורת תווית אחרת עם ציור שמתאים לה ופקק בצבע שמתאים לציור. כל אחד נשמר כפרויקט שאפשר לערוך.</p>
   <button class="btn alt sm" data-action="variants" ${S.varBusy?'disabled':''}>${S.varBusy?'מכינים…':'ליצור 14 גרסאות'}</button>
   ${S.varMsg?`<p class="minor" role="status">${esc(S.varMsg)}</p>`:''}
-  ${can&&left?`<p class="minor"><button class="link" data-action="varshoot">לצלם את ${left} הגרסאות</button>${S.varAsk?` · ${left} צילומים ב־${HQ()}, כל אחד נספר במכסה ולוקח עד דקה. <button class="link" data-action="varshoot" data-go="1">כן, להתחיל</button>`:''}</p>`:''}</div>`;}
+  ${can&&left?`<p class="minor"><button class="link" data-action="varshoot">${left<14?'להמשיך לצלם את ':'לצלם את '}${left} הגרסאות שעוד לא צולמו</button>${S.varAsk?` · ${left} צילומים ב־${HQ()}, כל אחד נספר במכסה ולוקח עד דקה. <button class="link" data-action="varshoot" data-go="1">כן, להתחיל</button>`:''}</p>`:''}</div>`;}
 async function gFull(id){const h=await readHist(id);return h[0]?h[0].data:'';}
 async function gOpen(id){const it=S.items.find(x=>x.id===id);if(!it)return;S.lb=id;S.lbDel=false;
   const draw=src=>{$('layer').innerHTML=`<div class="lb" role="dialog" aria-modal="true" aria-label="${esc(it.p.name)}">
@@ -1651,6 +1651,7 @@ const ACT={
   dlbrief:()=>dl('label-brief.md',briefMd(S.p)),
   dlsvg:()=>dl('label-studio.svg',scene(S.p,8,'x').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/var\(--display\)/g,'serif').replace(/var\(--body\)/g,'sans-serif').replace(/var\(--mono\)/g,'monospace')),
   copyprompt:()=>copy(photoPrompt(S.p),'התיאור הועתק.'),
+  gcont:e=>{const v=e.dataset.v;gShootAll([...S.items].filter(it=>gcat(it.p)===v&&!S.thumbs[it.id]).sort((a,b)=>(a.c||0)-(b.c||0)).map(it=>it.id));},
   variants:()=>makeVariants(),varshoot:e=>{if(e.dataset.go){S.varAsk=false;gShootAll(S.varIds);}else{S.varAsk=!S.varAsk;render(true);}},
   newver:()=>{syncProject();S.hist=[];S.hsel=0;const now=Date.now(),p=clone(S.p);p.id='w'+now.toString(36);p.c=now;p.code=nextCode(p.wine);p.num=nextNum();p.title=BNAME(p.num);S.items.push({id:p.id,n:S.items.reduce((m,x)=>Math.max(m,x.n||0),0)+1,c:now,t:now,step:S.step,p:clone(p)});S.p=p;persist();render();say('נשמרה גרסה חדשה בפרויקטים, והיא הפתוחה עכשיו.');},
   realshot:()=>realShot(),engine:()=>openEngine(),clearphoto:()=>{S.photo='';render();},pv:e=>{S.pv=e.dataset.v;render(true);},
