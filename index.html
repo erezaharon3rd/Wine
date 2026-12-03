@@ -588,7 +588,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=53,APPDATE='03.12.2026';
+const APPVER=54,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1251,6 +1251,24 @@ const VARS=[['landscape','p2','copper'],['band','p10','tin'],['circle','p11','bu
 /* 4 דוגמאות אומנותיות: כל פריסה עם ציור שמדבר בשפה שלה. [פריסה, ציור, צבע תווית, פקק, שם, בציר, הקדשה, זום, הזזה] */
 const ARTS=[['gallery','p8','auto','gold','שיבולת','2024','',1,0],['hommage','p13','auto','burgundy','גפן','2024','לחוט האדום שבין הכרם לבד',1,0],
 ['darkband','p3','olive','gold','חורשה','2023','',1,0],['painted','p6','auto','copper','כותנה','2024','',1.5,1]];
+/* סדרת NOF ליקבי רמת הגולן: 3 סוגי יין × 4 פריסות. אותו בקבוק, נייר, בציר ואלכוהול בכל סוג, כמו בסדרת NOF הקיימת.
+   [יין, פריסה, ציור, צבע תווית, פקק, זום, הזזה] */
+const NOFSET=[['red','gallery','p13','auto','burgundy'],['red','darkband','p3','black','gold'],['red','painted','p6','auto','copper',1.5,1],['red','top','p12','paper','burgundy'],
+['white','gallery','p8','auto','gold'],['white','painted','p5','auto','white',1.5,1],['white','top','p10','paper','tin'],['white','darkband','p2','navy','copper'],
+['rose','gallery','p7','auto','tin'],['rose','painted','p9','auto','copper',1.5,1],['rose','top','p11','ivory','burgundy'],['rose','darkband','p4','bordeaux','gold']];
+async function makeNofSet(){
+  if(S.nofBusy)return;S.nofBusy=true;render(true);const t0=Date.now();let n=S.items.reduce((m,x)=>Math.max(m,x.n||0),0),c=0;const ids=[];
+  const LAY={gallery:'גלריה',darkband:'רקע כהה',painted:'ציור עוטף',top:'קלאסי'},WN={red:'אדום',white:'לבן',rose:'רוזה'};
+  for(const[k,a]of NOFSET.entries()){const[wine,division,f,lcolor,capsule,pz,px]=a;
+    const im=new Image();im.src='/Portal/img/'+f+'.jpg';try{await im.decode();}catch(e){continue;}
+    const p=fixp(Object.assign(clone(DEF),{wine,bottle:'bordeaux',glass:wine==='red'?'dark':'flint',closure:'screw',capsule,cut:'rect',division,lcolor,paper:'felt',enh:[],
+      name:'NOF',winery:'יקבי רמת הגולן',vintage:wine==='red'?'2023':'2025',abv:wine==='red'?'14':'12.5',dedic:'',
+      labeler:'auto',margin:4,own:'upload',thread:'none',print:'indigo',moment:'gift',pz:pz||1,px:px||0,py:0}));
+    p.painting=shrink(im,1400,.9);p.paintAR=im.width/im.height;p.lbg=await paintBg(p.painting);[p.w,p.h]=recDims(p);p.typeH=recType(p);normalize(p);
+    p.id='n'+(t0+k).toString(36);p.c=t0+k;p.code=nextCode(p.wine);p.num=nextNum();p.title=`NOF ${WN[wine]} · ${LAY[division]}`;
+    S.items.push({id:p.id,n:++n,c:p.c,t:p.c,step:8,p});ids.push(p.id);c++;}
+  S.varIds=ids;try{localStorage.setItem('wl-varids',JSON.stringify(ids));}catch(e){}
+  S.nofBusy=false;S.gmsg=`נוספו ${c} בקבוקי NOF ליקבי רמת הגולן. כדי לצלם אותם: "להמשיך לצלם את מה שלא צולם".`;persist();render(true);}
 async function makeArtSamples(){
   if(S.artBusy)return;S.artBusy=true;render(true);const t0=Date.now(),win=(S.started&&S.p.winery)||'יקב רמת הגולן';let n=S.items.reduce((m,x)=>Math.max(m,x.n||0),0);
   for(const[k,a]of ARTS.entries()){const[division,f,lcolor,capsule,name,vintage,dedic,pz,px]=a;
@@ -1666,7 +1684,7 @@ function footer(){
 function render(keep){
   const f=keep&&document.activeElement?document.activeElement.id:null;
   uid=0;header();
-  $('view').innerHTML={home:vHome,build:vBuild,gallery:vGallery,saved:()=>`<h2>פרויקטים</h2><p class="lead">כל תווית נשמרת אוטומטית עם השלב שבו עצרתם. "להמשיך" מחזיר בדיוק לשם.</p><button class="btn wide" data-action="newproj" style="margin-bottom:6px">+ תווית חדשה</button><button class="btn alt wide sm" data-action="artsamples" style="margin-bottom:6px" ${S.artBusy?'disabled':''}>${S.artBusy?'מכינים…':'להוסיף 4 דוגמאות אומנותיות'}</button>${(()=>{const n=S.items.filter(it=>!S.thumbs[it.id]).length;return canShoot()&&n?`<button class="btn alt wide" data-action="pcont" style="margin-bottom:6px">להמשיך לצלם את מה שלא צולם (${n})</button>${S.gmsg?`<p class="note" role="status">${esc(S.gmsg)}</p>`:''}`:'';})()}${itemsHtml()}<div class="sec"><h2>הציורים שלכם</h2><p class="lead" style="font-size:13.5px">הציורים משותפים לכל הפרויקטים ותמיד זמינים לבחירה. אפשר להעלות עד 20 בבת אחת.</p>${UPALL()}${S.note&&S.view==='saved'?`<p class="lead" style="font-size:13.5px">${esc(S.note)}</p>`:''}${S.uploads.length?uploadsHtml():'<p class="lead">עוד לא הועלו ציורים.</p>'}</div>`}[S.view]();
+  $('view').innerHTML={home:vHome,build:vBuild,gallery:vGallery,saved:()=>`<h2>פרויקטים</h2><p class="lead">כל תווית נשמרת אוטומטית עם השלב שבו עצרתם. "להמשיך" מחזיר בדיוק לשם.</p><button class="btn wide" data-action="newproj" style="margin-bottom:6px">+ תווית חדשה</button><button class="btn alt wide sm" data-action="nofset" style="margin-bottom:6px" ${S.nofBusy?'disabled':''}>${S.nofBusy?'מכינים…':'סדרת NOF: 12 בקבוקים (אדום, לבן, רוזה)'}</button><button class="btn alt wide sm" data-action="artsamples" style="margin-bottom:6px" ${S.artBusy?'disabled':''}>${S.artBusy?'מכינים…':'להוסיף 4 דוגמאות אומנותיות'}</button>${(()=>{const n=S.items.filter(it=>!S.thumbs[it.id]).length;return canShoot()&&n?`<button class="btn alt wide" data-action="pcont" style="margin-bottom:6px">להמשיך לצלם את מה שלא צולם (${n})</button>${S.gmsg?`<p class="note" role="status">${esc(S.gmsg)}</p>`:''}`:'';})()}${itemsHtml()}<div class="sec"><h2>הציורים שלכם</h2><p class="lead" style="font-size:13.5px">הציורים משותפים לכל הפרויקטים ותמיד זמינים לבחירה. אפשר להעלות עד 20 בבת אחת.</p>${UPALL()}${S.note&&S.view==='saved'?`<p class="lead" style="font-size:13.5px">${esc(S.note)}</p>`:''}${S.uploads.length?uploadsHtml():'<p class="lead">עוד לא הועלו ציורים.</p>'}</div>`}[S.view]();
   footer();
   if(f&&$(f))$(f).focus({preventScroll:true});
 }
@@ -1738,7 +1756,7 @@ const ACT={
   copyprompt:()=>copy(photoPrompt(S.p),'התיאור הועתק.'),
   pshoot:e=>gShootAll([e.dataset.id],true),pcont:()=>gShootAll([...S.items].filter(it=>!S.thumbs[it.id]).sort((a,b)=>(a.c||0)-(b.c||0)).map(it=>it.id)),
   gcont:e=>{const v=e.dataset.v;gShootAll([...S.items].filter(it=>gcat(it.p)===v&&!S.thumbs[it.id]).sort((a,b)=>(a.c||0)-(b.c||0)).map(it=>it.id));},
-  variants:()=>makeVariants(),artsamples:()=>makeArtSamples(),varshoot:e=>{if(e.dataset.go){S.varAsk=false;gShootAll(S.varIds);}else{S.varAsk=!S.varAsk;render(true);}},
+  variants:()=>makeVariants(),artsamples:()=>makeArtSamples(),nofset:()=>makeNofSet(),varshoot:e=>{if(e.dataset.go){S.varAsk=false;gShootAll(S.varIds);}else{S.varAsk=!S.varAsk;render(true);}},
   newver:()=>{syncProject();S.hist=[];S.hsel=0;const now=Date.now(),p=clone(S.p);p.id='w'+now.toString(36);p.c=now;p.code=nextCode(p.wine);p.num=nextNum();p.title=BNAME(p.num);S.items.push({id:p.id,n:S.items.reduce((m,x)=>Math.max(m,x.n||0),0)+1,c:now,t:now,step:S.step,p:clone(p)});S.p=p;persist();render();say('נשמרה גרסה חדשה בפרויקטים, והיא הפתוחה עכשיו.');},
   realshot:()=>realShot(),engine:()=>openEngine(),clearphoto:()=>{S.photo='';render();},pv:e=>{S.pv=e.dataset.v;render(true);},
   gpdf:()=>catalogPdf(),pdfopen:()=>pdfOpen(),pdfsave:()=>pdfSave(),pdfshare:()=>pdfShare(),gtab:e=>{S.gtab=e.dataset.v;S.gmsg='';render(true);},gopen:e=>gOpen(e.dataset.id),gzoom:(e,ev)=>{ev&&ev.stopPropagation();zoomOpen(e.dataset.id);},gclose:()=>{S.lb='';$('layer').innerHTML='';},
