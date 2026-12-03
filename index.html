@@ -588,7 +588,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=54,APPDATE='03.12.2026';
+const APPVER=55,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1256,6 +1256,13 @@ const ARTS=[['gallery','p8','auto','gold','שיבולת','2024','',1,0],['hommag
 const NOFSET=[['red','gallery','p13','auto','burgundy'],['red','darkband','p3','black','gold'],['red','painted','p6','auto','copper',1.5,1],['red','top','p12','paper','burgundy'],
 ['white','gallery','p8','auto','gold'],['white','painted','p5','auto','white',1.5,1],['white','top','p10','paper','tin'],['white','darkband','p2','navy','copper'],
 ['rose','gallery','p7','auto','tin'],['rose','painted','p9','auto','copper',1.5,1],['rose','top','p11','ivory','burgundy'],['rose','darkband','p4','bordeaux','gold']];
+/* קישור שמוסיף סדרה מוכנה לפרויקטים: index.html?add=art (4 דוגמאות) או ?add=nof (12 בקבוקי NOF). פעם אחת לכל מכשיר. */
+async function addFromUrl(){let a='';try{a=new URLSearchParams(location.search).get('add')||'';}catch(e){}if(!a)return;
+  try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}
+  const done=(()=>{try{return JSON.parse(localStorage.getItem('wl-added')||'[]');}catch(e){return[];}})();
+  if(done.includes(a)){S.view='saved';S.gmsg='הסדרה הזו כבר נוספה במכשיר הזה. היא ברשימת הפרויקטים.';render(true);return;}
+  if(a==='art')await makeArtSamples();else if(a==='nof')await makeNofSet();else return;
+  try{localStorage.setItem('wl-added',JSON.stringify(done.concat(a)));}catch(e){}S.view='saved';render(true);}
 async function makeNofSet(){
   if(S.nofBusy)return;S.nofBusy=true;render(true);const t0=Date.now();let n=S.items.reduce((m,x)=>Math.max(m,x.n||0),0),c=0;const ids=[];
   const LAY={gallery:'גלריה',darkband:'רקע כהה',painted:'ציור עוטף',top:'קלאסי'},WN={red:'אדום',white:'לבן',rose:'רוזה'};
@@ -1899,7 +1906,7 @@ function start(){
   });
   const endDrag=ev=>{if(!drag||ev.pointerId!==drag.id)return;if(drag.pl)drag.pl.classList.remove('dragging');drag=null;S.photo='';persist();refreshMock();};
   document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
-  loadStore().then(()=>{let ch=0;S.items.forEach(it=>{const m=/^nof(\d+)$/.exec(it.id);if(false&&m){it.p.title=NOF_TITLES[m[1]-1];ch=1;if(S.p.id===it.id)S.p.title=it.p.title;}});if(ch)persist();ensureCodes();nofUpgrade();ensureNums();render(true);repairPhotos().then(loadPhoto);});probeServer();loadBank();
+  loadStore().then(()=>{let ch=0;S.items.forEach(it=>{const m=/^nof(\d+)$/.exec(it.id);if(false&&m){it.p.title=NOF_TITLES[m[1]-1];ch=1;if(S.p.id===it.id)S.p.title=it.p.title;}});if(ch)persist();ensureCodes();nofUpgrade();ensureNums();render(true);repairPhotos().then(loadPhoto);addFromUrl();});probeServer();loadBank();
   if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{if(d){S.caps.downloads=d;render(true);}}).catch(()=>{});
 }
 document.addEventListener('DOMContentLoaded',()=>{
