@@ -584,7 +584,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=47,APPDATE='17.11.2026';
+const APPVER=48,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -990,8 +990,16 @@ function photoPrompt(p,withRef){
 const KE='wl-engine',GAPI='https://generativelanguage.googleapis.com/v1beta/';
 function engine(){try{const e=JSON.parse(localStorage.getItem(KE));if(e)return Object.assign({key:'',model:'',models:[]},e);}catch(e){}return{key:'',model:'',models:[]};}
 const canShoot=()=>!!(S.srv||engine().key);
+/* החיבור לחשבון Grape Arts: אותו חשבון של האפליקציה באתר, כדי להשתמש במנוע הצילום שבשרת */
+const SBU='https://qkmdlnarqtjqjnchmjve.supabase.co',SBK='sb_publishable_nxs9H3Guf9tw8WHLzyF_vA__MOGvY3W';
+let sbc=null;
+function loadJs(u){return new Promise((ok,no)=>{const x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=no;document.head.appendChild(x);});}
+async function sbToken(){try{if(!window.supabase)await loadJs('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+  sbc=sbc||supabase.createClient(SBU,SBK,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
+  const {data}=await sbc.auth.getSession();return data.session?data.session.access_token:null;}catch(e){return null;}}
 async function gfetch(path,body){
-  if(S.srv){const r=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,body})});
+  if(S.srv){const tok=await sbToken();if(!tok)return{status:401,ok:false,json:async()=>({error:{message:'צריך להיכנס לחשבון Grape Arts'}})};
+    const r=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({path,body})});
     const t=await r.text();let j={};try{j=JSON.parse(t);}catch(e){j={status:r.status||502,data:{}};}
     const st=j.status||r.status;return{status:st,ok:st>=200&&st<300,json:async()=>j.data||{}};}
   const e=engine();return fetch(GAPI+path,body?{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':e.key},body:JSON.stringify(body)}:{headers:{'x-goog-api-key':e.key}});
@@ -1002,6 +1010,7 @@ function saveEngine(e){try{localStorage.setItem(KE,JSON.stringify(e));}catch(x){
 function gErr(r,j){
   const m=((j&&j.error&&j.error.message)||'').slice(0,220),st=r.status,low=m.toLowerCase();
   let h;
+  if(S.srv&&/[\u0590-\u05FF]/.test(m))return st===401?m+'. נכנסים פעם אחת דרך grapearts.com/Portal ואז חוזרים לכאן.':m;
   if(st===400&&low.includes('api key'))h='נראה שהמפתח לא תקין. כדאי להעתיק אותו שוב מ־Google AI Studio.';
   else if(st===401)h='Google לא קיבלה את המפתח. כדאי ליצור מפתח חדש ב־AI Studio ולנסות שוב.';
   else if(st===403)h='למפתח אין הרשאה ל־Gemini API, או שהשירות לא מופעל בפרויקט.';
