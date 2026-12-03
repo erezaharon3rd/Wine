@@ -584,7 +584,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=50,APPDATE='03.12.2026';
+const APPVER=51,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1284,8 +1284,8 @@ async function gShare(id){const it=S.items.find(x=>x.id===id);if(!it)return;let 
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
 async function gDelete(id){tx('kv','readwrite',s=>s.delete('phs:'+id));tx('kv','readwrite',s=>s.delete('ph:'+id));delete S.thumbs[id];saveThumbs();
   S.items=S.items.filter(x=>x.id!==id);if(S.p.id===id){S.p=clone(DEF);S.started=false;S.photo='';S.hist=[];}persist();$('layer').innerHTML='';S.lb='';render(true);}
-async function gShootAll(only){
-  const todo=(only||S.items.filter(it=>!S.thumbs[it.id]).map(it=>it.id)).filter(id=>!S.thumbs[id]);if(!todo.length)return;
+async function gShootAll(only,force){
+  const todo=(only||S.items.filter(it=>!S.thumbs[it.id]).map(it=>it.id)).filter(id=>force||!S.thumbs[id]);if(!todo.length)return;
   const keep={p:S.p,photo:S.photo,hist:S.hist,hsel:S.hsel};S.gstop=false;let done=0,fail=0,last='';const failed=[];
   for(let i=0;i<todo.length&&!S.gstop;i++){const it=S.items.find(x=>x.id===todo[i]);if(!it)continue;
     S.p=fixp(Object.assign(clone(DEF),clone(it.p)));S.photo='';S.hist=[];
@@ -1491,7 +1491,7 @@ function header(){
 function itemsHtml(max){
   if(!S.items.length)return`<p class="lead">עוד אין פרויקטים. כל תווית נשמרת כאן אוטומטית מהרגע שמתחילים לבחור.</p>`;
   return[...S.items].sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,max||999).map(it=>{const st=it.step||8,cur=it.id===S.p.id&&S.started;
-    return`<div class="item ${cur?'cur':''}"><button class="open" data-action="edit" data-id="${it.id}" aria-label="להמשיך בתווית ${esc(pname(it.c||it.t))}">${S.thumbs[it.id]?`<img class="pthumb" src="${S.thumbs[it.id]}" alt="">`:scene(it.p,st,'i'+it.id)}<span class="meta"><b class="${it.p.title?'':'num'}">${it.p.code?`<span class="num icode">${esc(it.p.code)}</span>`:''}${it.p.title?esc(it.p.title):pname(it.c||it.t)}</b><small>${esc(it.p.name)}, ${esc(it.p.winery)}</small><small>שלב ${st} מתוך 8${cur?' · פתוחה עכשיו':''}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mini"><button data-action="dup" data-id="${it.id}">לשכפל</button><button data-action="del" data-id="${it.id}" class="${S.delId===it.id?'ask':''}">${S.delId===it.id?'למחוק?':'מחיקה'}</button></span></div>`;}).join('');
+    return`<div class="item ${cur?'cur':''}"><button class="open" data-action="edit" data-id="${it.id}" aria-label="להמשיך בתווית ${esc(pname(it.c||it.t))}">${S.thumbs[it.id]?`<img class="pthumb" src="${S.thumbs[it.id]}" alt="">`:scene(it.p,st,'i'+it.id)}<span class="meta"><b class="${it.p.title?'':'num'}">${it.p.code?`<span class="num icode">${esc(it.p.code)}</span>`:''}${it.p.title?esc(it.p.title):pname(it.c||it.t)}</b><small>${esc(it.p.name)}, ${esc(it.p.winery)}</small><small>שלב ${st} מתוך 8${cur?' · פתוחה עכשיו':''}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mini">${canShoot()?`<button data-action="pshoot" data-id="${it.id}">${S.thumbs[it.id]?'צילום חדש':'לצלם'}</button>`:''}<button data-action="dup" data-id="${it.id}">לשכפל</button><button data-action="del" data-id="${it.id}" class="${S.delId===it.id?'ask':''}">${S.delId===it.id?'למחוק?':'מחיקה'}</button></span></div>`;}).join('');
 }
 function vHome(){
   const how=[['בוחרים','יין, בקבוק, צורת תווית ונייר'],['מוסיפים ציור','מעלים ציור, או מתארים את מה שבדמיון'],['מקבלים','צילום של הבקבוק ובריף מדויק להדפסה']];
@@ -1581,7 +1581,7 @@ function footer(){
 function render(keep){
   const f=keep&&document.activeElement?document.activeElement.id:null;
   uid=0;header();
-  $('view').innerHTML={home:vHome,build:vBuild,gallery:vGallery,saved:()=>`<h2>פרויקטים</h2><p class="lead">כל תווית נשמרת אוטומטית עם השלב שבו עצרתם. "להמשיך" מחזיר בדיוק לשם.</p><button class="btn wide" data-action="newproj" style="margin-bottom:6px">+ תווית חדשה</button>${itemsHtml()}<div class="sec"><h2>הציורים שלכם</h2><p class="lead" style="font-size:13.5px">הציורים משותפים לכל הפרויקטים ותמיד זמינים לבחירה. אפשר להעלות עד 20 בבת אחת.</p>${UPALL()}${S.note&&S.view==='saved'?`<p class="lead" style="font-size:13.5px">${esc(S.note)}</p>`:''}${S.uploads.length?uploadsHtml():'<p class="lead">עוד לא הועלו ציורים.</p>'}</div>`}[S.view]();
+  $('view').innerHTML={home:vHome,build:vBuild,gallery:vGallery,saved:()=>`<h2>פרויקטים</h2><p class="lead">כל תווית נשמרת אוטומטית עם השלב שבו עצרתם. "להמשיך" מחזיר בדיוק לשם.</p><button class="btn wide" data-action="newproj" style="margin-bottom:6px">+ תווית חדשה</button>${(()=>{const n=S.items.filter(it=>!S.thumbs[it.id]).length;return canShoot()&&n?`<button class="btn alt wide" data-action="pcont" style="margin-bottom:6px">להמשיך לצלם את מה שלא צולם (${n})</button>${S.gmsg?`<p class="note" role="status">${esc(S.gmsg)}</p>`:''}`:'';})()}${itemsHtml()}<div class="sec"><h2>הציורים שלכם</h2><p class="lead" style="font-size:13.5px">הציורים משותפים לכל הפרויקטים ותמיד זמינים לבחירה. אפשר להעלות עד 20 בבת אחת.</p>${UPALL()}${S.note&&S.view==='saved'?`<p class="lead" style="font-size:13.5px">${esc(S.note)}</p>`:''}${S.uploads.length?uploadsHtml():'<p class="lead">עוד לא הועלו ציורים.</p>'}</div>`}[S.view]();
   footer();
   if(f&&$(f))$(f).focus({preventScroll:true});
 }
@@ -1651,6 +1651,7 @@ const ACT={
   dlbrief:()=>dl('label-brief.md',briefMd(S.p)),
   dlsvg:()=>dl('label-studio.svg',scene(S.p,8,'x').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/var\(--display\)/g,'serif').replace(/var\(--body\)/g,'sans-serif').replace(/var\(--mono\)/g,'monospace')),
   copyprompt:()=>copy(photoPrompt(S.p),'התיאור הועתק.'),
+  pshoot:e=>gShootAll([e.dataset.id],true),pcont:()=>gShootAll([...S.items].filter(it=>!S.thumbs[it.id]).sort((a,b)=>(a.c||0)-(b.c||0)).map(it=>it.id)),
   gcont:e=>{const v=e.dataset.v;gShootAll([...S.items].filter(it=>gcat(it.p)===v&&!S.thumbs[it.id]).sort((a,b)=>(a.c||0)-(b.c||0)).map(it=>it.id));},
   variants:()=>makeVariants(),varshoot:e=>{if(e.dataset.go){S.varAsk=false;gShootAll(S.varIds);}else{S.varAsk=!S.varAsk;render(true);}},
   newver:()=>{syncProject();S.hist=[];S.hsel=0;const now=Date.now(),p=clone(S.p);p.id='w'+now.toString(36);p.c=now;p.code=nextCode(p.wine);p.num=nextNum();p.title=BNAME(p.num);S.items.push({id:p.id,n:S.items.reduce((m,x)=>Math.max(m,x.n||0),0)+1,c:now,t:now,step:S.step,p:clone(p)});S.p=p;persist();render();say('נשמרה גרסה חדשה בפרויקטים, והיא הפתוחה עכשיו.');},
