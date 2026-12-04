@@ -634,7 +634,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=82,APPDATE='03.12.2026';
+const APPVER=83,APPDATE='04.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1516,7 +1516,7 @@ function vSel(){const ids=[...selIds()].filter(id=>S.thumbs[id]),its=ids.map(id=
 /* מסך מלא עם הגדלה בצביטה, גרירה ונגיעה כפולה */
 async function pzOpen(id){const it=S.items.find(x=>x.id===id);if(!it)return;
   $('layer').innerHTML=`<div class="pz" role="dialog" aria-modal="true" aria-label="${esc(it.p.title||it.p.name)}"><img id="pzi" src="${S.thumbs[id]}" alt="צילום הבקבוק ${esc(it.p.name)}"><button class="pzx" data-action="pzclose" aria-label="סגירה">✕</button><p class="pzh">שתי אצבעות להגדלה · נגיעה כפולה</p>
-    <div class="pzbar"><b>${esc(it.p.title||it.p.name)}</b><button data-action="pzedit" data-id="${id}">לערוך</button><button data-action="pzdel" data-id="${id}" id="pzdel">למחוק</button><button data-action="pzclose">סגירה</button></div></div>`;
+    <div class="pzbar"><b>${esc(it.p.title||it.p.name)}</b><button data-action="pzorig" data-id="${id}">מקור</button><button data-action="pzedit" data-id="${id}">לערוך</button><button data-action="pzdel" data-id="${id}" id="pzdel">למחוק</button><button data-action="pzclose">סגירה</button></div></div>`;
   const box=document.querySelector('.pz'),im=$('pzi');let sc=1,mn=1,tx=0,ty=0,W=0,H=0;
   const fit=()=>{W=im.naturalWidth;H=im.naturalHeight;if(!W)return;mn=Math.min(box.clientWidth/W,box.clientHeight/H);sc=mn;tx=(box.clientWidth-W*sc)/2;ty=(box.clientHeight-H*sc)/2;ap();};
   const clamp=()=>{const bw=box.clientWidth,bh=box.clientHeight,w=W*sc,h=H*sc;tx=w<=bw?(bw-w)/2:Math.min(0,Math.max(bw-w,tx));ty=h<=bh?(bh-h)/2:Math.min(0,Math.max(bh-h,ty));};
@@ -1555,6 +1555,11 @@ async function gShare(id){const it=S.items.find(x=>x.id===id);if(!it)return;let 
   try{blob=await stampBlob(blob,it.p);}catch(e){}
   const name=fname(it.p,'.jpg'),file=new File([blob],name,{type:blob.type});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:dname(it.p),text:`${dname(it.p)}\n${it.p.winery}`});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+/* הצילום המקורי ברזולוציה מלאה, בלי כיתוב ובלי דחיסה */
+async function gOrig(id){const it=S.items.find(x=>x.id===id);const f=it&&await gFull(id);if(!f){S.gmsg='אין צילום שמור לבקבוק הזה.';render(true);return;}
+  const blob=await (await fetch(f)).blob(),ext=blob.type.includes('png')?'.png':blob.type.includes('webp')?'.webp':'.jpg',name=fname(it.p,'-original'+ext),file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:dname(it.p)});return;}catch(e){if(e&&e.name==='AbortError')return;}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
 async function gDelete(id){tx('kv','readwrite',s=>s.delete('phs:'+id));tx('kv','readwrite',s=>s.delete('ph:'+id));delete S.thumbs[id];saveThumbs();
   S.items=S.items.filter(x=>x.id!==id);if(S.p.id===id){S.p=clone(DEF);S.started=false;S.photo='';S.hist=[];}persist();$('layer').innerHTML='';S.lb='';render(true);}
@@ -1987,7 +1992,7 @@ const ACT={
   realshot:()=>realShot(),engine:()=>openEngine(),clearphoto:()=>{S.photo='';render();},pv:e=>{S.pv=e.dataset.v;render(true);},
   gpdf:e=>catalogPdf(e.dataset.v),pdfopen:e=>pdfOpen(e.dataset.v),pdfsave:e=>pdfSave(e.dataset.v),pdfshare:e=>pdfShare(e.dataset.v),gtab:e=>{S.gtab=e.dataset.v;S.gmsg='';render(true);},gopen:e=>{const id=e.dataset.id;if(S.thumbs[id])pzOpen(id);else gOpen(id);},gzoom:(e,ev)=>{ev&&ev.stopPropagation();zoomOpen(e.dataset.id);},gclose:()=>{S.lb='';$('layer').innerHTML='';},
   gsel:(e,ev)=>{if(ev)ev.stopPropagation();const it=S.items.find(x=>x.id===e.dataset.id);if(!it)return;const v=isIn(it);delete it.hideG;delete it.hideR;if(v)it.out=true;else delete it.out;persist();render(true);},selclear:()=>{selIds().clear();saveSel();if(S.view==='sel')nav('gallery');else render(true);},selgo:()=>nav('sel'),allin:()=>{S.items.forEach(it=>{delete it.out;delete it.hideG;delete it.hideR;});persist();render(true);},allout:()=>{S.items.forEach(it=>{it.out=true;});persist();render(true);},iotog:(e,ev)=>{if(ev)ev.stopPropagation();const it=S.items.find(x=>x.id===e.dataset.id);if(it)ioSet([it.id],e.dataset.k,!it[e.dataset.k]);},gshowhid:()=>{S.gShowHid=!S.gShowHid;render(true);},
-  selio:()=>{S.selIo=!S.selIo;render(true);},selset:e=>{ioSet([...selIds()],e.dataset.k,e.dataset.v==='1');S.selIo=false;},adjreset:()=>{const p=S.p;if(p.paintOrig&&p.painting===p.adjOut)p.painting=p.paintOrig;p.adj={};p.adjOut='';S.photo='';paintBg(p.painting).then(c=>{p.lbg=c;persist();render(true);});},trislot:e=>{S.triSlot=+e.dataset.v;render(true);},tripick:e=>triPick(e),triclear:()=>{const k=S.triSlot||1;S.p.tri=(S.p.tri||[]).slice();S.p.tri[k]='';S.photo='';persist();render(true);},selcols:e=>{S.selCols=+e.dataset.v;try{localStorage.setItem('wl-selcols',S.selCols);}catch(x){}render(true);},pzopen:e=>pzOpen(e.dataset.id),pzclose:()=>{$('layer').innerHTML='';},pzedit:e=>{$('layer').innerHTML='';ACT.edit({dataset:{id:e.dataset.id}});},
+  selio:()=>{S.selIo=!S.selIo;render(true);},selset:e=>{ioSet([...selIds()],e.dataset.k,e.dataset.v==='1');S.selIo=false;},adjreset:()=>{const p=S.p;if(p.paintOrig&&p.painting===p.adjOut)p.painting=p.paintOrig;p.adj={};p.adjOut='';S.photo='';paintBg(p.painting).then(c=>{p.lbg=c;persist();render(true);});},trislot:e=>{S.triSlot=+e.dataset.v;render(true);},tripick:e=>triPick(e),triclear:()=>{const k=S.triSlot||1;S.p.tri=(S.p.tri||[]).slice();S.p.tri[k]='';S.photo='';persist();render(true);},selcols:e=>{S.selCols=+e.dataset.v;try{localStorage.setItem('wl-selcols',S.selCols);}catch(x){}render(true);},pzopen:e=>pzOpen(e.dataset.id),pzorig:e=>gOrig(e.dataset.id),pzclose:()=>{$('layer').innerHTML='';},pzedit:e=>{$('layer').innerHTML='';ACT.edit({dataset:{id:e.dataset.id}});},
   pzdel:e=>{const b=$('pzdel'),id=e.dataset.id;if(b&&b.classList.contains('ask')){$('layer').innerHTML='';S.delId=id;ACT.del({dataset:{id}});}else if(b){b.classList.add('ask');b.textContent='למחוק באמת?';setTimeout(()=>{if(b.isConnected){b.classList.remove('ask');b.textContent='למחוק';}},4000);}},
   gedit:e=>{const id=e.dataset.id;S.lb='';$('layer').innerHTML='';ACT.edit({dataset:{id}});},gshare:e=>gShare(e.dataset.id),
   gdel:e=>{const id=e.dataset.id;if(S.lbDel){S.lbDel=false;gDelete(id);}else{S.lbDel=true;const x=$('lb-del');if(x)x.textContent='למחוק באמת?';setTimeout(()=>{S.lbDel=false;const y=$('lb-del');if(y)y.textContent='מחיקה';},4000);}},
