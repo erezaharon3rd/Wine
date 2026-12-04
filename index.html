@@ -414,7 +414,11 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);bord
 .pz{position:fixed;inset:0;z-index:100;background:#0d0c0b;touch-action:none;overflow:hidden}
 .pz img{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-drag:none;max-width:none}
 .pz .pzx{position:absolute;top:calc(10px + env(safe-area-inset-top));inset-inline-end:10px;z-index:2;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:22px;cursor:pointer}
-.pz .pzh{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));inset-inline:0;text-align:center;color:#cfc8bb;font-size:13px;pointer-events:none}
+.pz .pzbar{position:absolute;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2;display:flex;gap:6px;align-items:center;background:rgba(20,18,16,.82);border-radius:14px;padding:6px}
+.pz .pzbar b{flex:1;color:#fff;font-size:13.5px;padding-inline-start:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pz .pzbar button{min-height:42px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-size:14px;cursor:pointer}
+.pz .pzbar button.ask{background:#9b2c2c;border-color:#9b2c2c}
+.pz .pzh{position:absolute;bottom:calc(72px + env(safe-area-inset-bottom));inset-inline:0;text-align:center;color:#cfc8bb;font-size:13px;pointer-events:none}
 .gcell{position:relative;display:flex;flex-direction:column;padding:0;border:1px solid var(--line);border-radius:var(--rad);background:var(--surface);overflow:hidden;cursor:pointer;text-align:right;font:inherit;color:inherit}
 .gcell img,.gcell .gmock{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#ecebe8}
 .gmock svg{display:block;width:100%;height:100%}
@@ -605,7 +609,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=56,APPDATE='03.12.2026';
+const APPVER=57,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1414,7 +1418,8 @@ function vSel(){const ids=[...selIds()].filter(id=>S.thumbs[id]),its=ids.map(id=
     :`<p class="lead">אין צילומים מסומנים. מסמנים צילומים בגלריה או ברשימת הפרויקטים.</p>`}`;}
 /* מסך מלא עם הגדלה בצביטה, גרירה ונגיעה כפולה */
 async function pzOpen(id){const it=S.items.find(x=>x.id===id);if(!it)return;
-  $('layer').innerHTML=`<div class="pz" role="dialog" aria-modal="true" aria-label="${esc(it.p.title||it.p.name)}"><img id="pzi" src="${S.thumbs[id]}" alt="צילום הבקבוק ${esc(it.p.name)}"><button class="pzx" data-action="pzclose" aria-label="סגירה">✕</button><p class="pzh">שתי אצבעות להגדלה · נגיעה כפולה</p></div>`;
+  $('layer').innerHTML=`<div class="pz" role="dialog" aria-modal="true" aria-label="${esc(it.p.title||it.p.name)}"><img id="pzi" src="${S.thumbs[id]}" alt="צילום הבקבוק ${esc(it.p.name)}"><button class="pzx" data-action="pzclose" aria-label="סגירה">✕</button><p class="pzh">שתי אצבעות להגדלה · נגיעה כפולה</p>
+    <div class="pzbar"><b>${esc(it.p.title||it.p.name)}</b><button data-action="pzedit" data-id="${id}">לערוך</button><button data-action="pzdel" data-id="${id}" id="pzdel">למחוק</button><button data-action="pzclose">סגירה</button></div></div>`;
   const box=document.querySelector('.pz'),im=$('pzi');let sc=1,mn=1,tx=0,ty=0,W=0,H=0;
   const fit=()=>{W=im.naturalWidth;H=im.naturalHeight;if(!W)return;mn=Math.min(box.clientWidth/W,box.clientHeight/H);sc=mn;tx=(box.clientWidth-W*sc)/2;ty=(box.clientHeight-H*sc)/2;ap();};
   const clamp=()=>{const bw=box.clientWidth,bh=box.clientHeight,w=W*sc,h=H*sc;tx=w<=bw?(bw-w)/2:Math.min(0,Math.max(bw-w,tx));ty=h<=bh?(bh-h)/2:Math.min(0,Math.max(bh-h,ty));};
@@ -1422,7 +1427,7 @@ async function pzOpen(id){const it=S.items.find(x=>x.id===id);if(!it)return;
   const zoomAt=(ns,x,y)=>{ns=Math.max(mn,Math.min(mn*12,ns));tx=x-(x-tx)*ns/sc;ty=y-(y-ty)*ns/sc;sc=ns;ap();};
   im.onload=fit;if(im.complete)fit();
   const pts=new Map();let last=null,lastTap=0;
-  box.addEventListener('pointerdown',e=>{if(e.target.closest('.pzx'))return;box.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last=null;
+  box.addEventListener('pointerdown',e=>{if(e.target.closest('.pzx,.pzbar'))return;box.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last=null;
     if(pts.size===1){const t=Date.now();if(t-lastTap<300){zoomAt(sc>mn*1.05?mn:mn*3,e.clientX,e.clientY);lastTap=0;}else lastTap=t;}});
   box.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const pv=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;if(last){tx+=cx-last.cx;ty+=cy-last.cy;zoomAt(sc*d/last.d,cx,cy);}last={d,cx,cy};}
@@ -1653,7 +1658,7 @@ function header(){
 function itemsHtml(max){
   if(!S.items.length)return`<p class="lead">עוד אין פרויקטים. כל תווית נשמרת כאן אוטומטית מהרגע שמתחילים לבחור.</p>`;
   return[...S.items].sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,max||999).map(it=>{const st=it.step||8,cur=it.id===S.p.id&&S.started;
-    return`<div class="item ${cur?'cur':''}">${chk(it.id)}<button class="open" data-action="edit" data-id="${it.id}" aria-label="להמשיך בתווית ${esc(pname(it.c||it.t))}">${S.thumbs[it.id]?`<img class="pthumb" src="${S.thumbs[it.id]}" alt="">`:scene(it.p,st,'i'+it.id)}<span class="meta"><b class="${it.p.title?'':'num'}">${it.p.code?`<span class="num icode">${esc(it.p.code)}</span>`:''}${it.p.title?esc(it.p.title):pname(it.c||it.t)}</b><small>${esc(it.p.name)}, ${esc(it.p.winery)}</small><small>שלב ${st} מתוך 8${cur?' · פתוחה עכשיו':''}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mini">${canShoot()?`<button data-action="pshoot" data-id="${it.id}">${S.thumbs[it.id]?'צילום חדש':'לצלם'}</button>`:''}<button data-action="dup" data-id="${it.id}">לשכפל</button><button data-action="del" data-id="${it.id}" class="${S.delId===it.id?'ask':''}">${S.delId===it.id?'למחוק?':'מחיקה'}</button></span></div>`;}).join('');
+    return`<div class="item ${cur?'cur':''}">${chk(it.id)}<button class="open" data-action="edit" data-id="${it.id}" aria-label="להמשיך בתווית ${esc(pname(it.c||it.t))}">${S.thumbs[it.id]?`<img class="pthumb" src="${S.thumbs[it.id]}" alt="להגדלה" data-action="pzopen" data-id="${it.id}" style="cursor:zoom-in">`:scene(it.p,st,'i'+it.id)}<span class="meta"><b class="${it.p.title?'':'num'}">${it.p.code?`<span class="num icode">${esc(it.p.code)}</span>`:''}${it.p.title?esc(it.p.title):pname(it.c||it.t)}</b><small>${esc(it.p.name)}, ${esc(it.p.winery)}</small><small>שלב ${st} מתוך 8${cur?' · פתוחה עכשיו':''}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mini">${canShoot()?`<button data-action="pshoot" data-id="${it.id}">${S.thumbs[it.id]?'צילום חדש':'לצלם'}</button>`:''}<button data-action="dup" data-id="${it.id}">לשכפל</button><button data-action="del" data-id="${it.id}" class="${S.delId===it.id?'ask':''}">${S.delId===it.id?'למחוק?':'מחיקה'}</button></span></div>`;}).join('');
 }
 function vHome(){
   const how=[['בוחרים','יין, בקבוק, צורת תווית ונייר'],['מוסיפים ציור','מעלים ציור, או מתארים את מה שבדמיון'],['מקבלים','צילום של הבקבוק ובריף מדויק להדפסה']];
@@ -1818,8 +1823,9 @@ const ACT={
   variants:()=>makeVariants(),artsamples:()=>makeArtSamples(),nofset:()=>makeNofSet(),varshoot:e=>{if(e.dataset.go){S.varAsk=false;gShootAll(S.varIds);}else{S.varAsk=!S.varAsk;render(true);}},
   newver:()=>{syncProject();S.hist=[];S.hsel=0;const now=Date.now(),p=clone(S.p);p.id='w'+now.toString(36);p.c=now;p.code=nextCode(p.wine);p.num=nextNum();p.title=BNAME(p.num);S.items.push({id:p.id,n:S.items.reduce((m,x)=>Math.max(m,x.n||0),0)+1,c:now,t:now,step:S.step,p:clone(p)});S.p=p;persist();render();say('נשמרה גרסה חדשה בפרויקטים, והיא הפתוחה עכשיו.');},
   realshot:()=>realShot(),engine:()=>openEngine(),clearphoto:()=>{S.photo='';render();},pv:e=>{S.pv=e.dataset.v;render(true);},
-  gpdf:()=>catalogPdf(),pdfopen:()=>pdfOpen(),pdfsave:()=>pdfSave(),pdfshare:()=>pdfShare(),gtab:e=>{S.gtab=e.dataset.v;S.gmsg='';render(true);},gopen:e=>gOpen(e.dataset.id),gzoom:(e,ev)=>{ev&&ev.stopPropagation();zoomOpen(e.dataset.id);},gclose:()=>{S.lb='';$('layer').innerHTML='';},
-  gsel:(e,ev)=>{if(ev)ev.stopPropagation();const id=e.dataset.id,st=selIds();st.has(id)?st.delete(id):st.add(id);saveSel();render(true);},selclear:()=>{selIds().clear();saveSel();if(S.view==='sel')nav('gallery');else render(true);},selgo:()=>nav('sel'),pzopen:e=>pzOpen(e.dataset.id),pzclose:()=>{$('layer').innerHTML='';},
+  gpdf:()=>catalogPdf(),pdfopen:()=>pdfOpen(),pdfsave:()=>pdfSave(),pdfshare:()=>pdfShare(),gtab:e=>{S.gtab=e.dataset.v;S.gmsg='';render(true);},gopen:e=>{const id=e.dataset.id;if(S.thumbs[id])pzOpen(id);else gOpen(id);},gzoom:(e,ev)=>{ev&&ev.stopPropagation();zoomOpen(e.dataset.id);},gclose:()=>{S.lb='';$('layer').innerHTML='';},
+  gsel:(e,ev)=>{if(ev)ev.stopPropagation();const id=e.dataset.id,st=selIds();st.has(id)?st.delete(id):st.add(id);saveSel();render(true);},selclear:()=>{selIds().clear();saveSel();if(S.view==='sel')nav('gallery');else render(true);},selgo:()=>nav('sel'),pzopen:e=>pzOpen(e.dataset.id),pzclose:()=>{$('layer').innerHTML='';},pzedit:e=>{$('layer').innerHTML='';ACT.edit({dataset:{id:e.dataset.id}});},
+  pzdel:e=>{const b=$('pzdel'),id=e.dataset.id;if(b&&b.classList.contains('ask')){$('layer').innerHTML='';S.delId=id;ACT.del({dataset:{id}});}else if(b){b.classList.add('ask');b.textContent='למחוק באמת?';setTimeout(()=>{if(b.isConnected){b.classList.remove('ask');b.textContent='למחוק';}},4000);}},
   gedit:e=>{const id=e.dataset.id;S.lb='';$('layer').innerHTML='';ACT.edit({dataset:{id}});},gshare:e=>gShare(e.dataset.id),
   gdel:e=>{const id=e.dataset.id;if(S.lbDel){S.lbDel=false;gDelete(id);}else{S.lbDel=true;const x=$('lb-del');if(x)x.textContent='למחוק באמת?';setTimeout(()=>{S.lbDel=false;const y=$('lb-del');if(y)y.textContent='מחיקה';},4000);}},
   gshootall:e=>{if(e.dataset.go){S.gshootAsk=false;gShootAll();}else{S.gshootAsk=!S.gshootAsk;render(true);}},gstop:()=>{S.gstop=true;const b=$('gstop');if(b)b.textContent='עוצרים אחרי הצילום הזה…';},hq:e=>{try{localStorage.setItem('wl-hq',e.dataset.v);}catch(x){}render(true);},cuttab:e=>{S.cutTab=e.dataset.v;render(true);},divtab:e=>{S.divTab=e.dataset.v;render(true);},hpick:e=>{const x=S.hist.find(h=>h.t===+e.dataset.t);if(x){S.photo=x.data;S.hsel=x.t;S.pv='photo';S.shot=true;S.hdelAsk=false;render(true);}},hdel:()=>{if(S.hdelAsk){S.hdelAsk=false;delPhoto(S.hsel);}else{S.hdelAsk=true;render(true);setTimeout(()=>{if(S.hdelAsk){S.hdelAsk=false;render(true);}},4000);}},
