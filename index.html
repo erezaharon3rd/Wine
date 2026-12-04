@@ -636,7 +636,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=88,APPDATE='04.12.2026';
+const APPVER=89,APPDATE='04.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1506,7 +1506,7 @@ function selIds(){if(!S.selS){try{S.selS=new Set(JSON.parse(localStorage.getItem
 function saveSel(){try{localStorage.setItem(SELK,JSON.stringify([...selIds()]));}catch(e){}}
 const isIn=it=>!(it.out||it.hideG||it.hideR);
 /* ★ מובחרים: עד 8 בקבוקים שמופיעים ראשונים בקטלוג, שניים בשורה וגדולים */
-const STARMAX=10,starred=()=>S.items.filter(it=>it.star&&isIn(it)).sort((a,b)=>a.star-b.star).slice(0,STARMAX);
+const STARMAX=12,starred=()=>S.items.filter(it=>it.star&&isIn(it)).sort((a,b)=>a.star-b.star).slice(0,STARMAX);
 function star(id){const it=S.items.find(x=>x.id===id);if(!it)return'';const on=!!it.star;
   return`<button class="gstar" data-action="gstar" data-id="${id}" aria-pressed="${on}" aria-label="${on?'מובחר: ראשון וגדול בקטלוג. נגיעה מבטלת':'נגיעה מסמנת כמובחר: ראשון וגדול בקטלוג'}">★</button>`;}
 function chk(id){const it=S.items.find(x=>x.id===id);if(!it)return'';const on=isIn(it);
