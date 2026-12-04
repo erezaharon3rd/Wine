@@ -631,7 +631,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=70,APPDATE='03.12.2026';
+const APPVER=71,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1768,7 +1768,7 @@ function header(){
 function itemsHtml(max){
   if(!S.items.length)return`<p class="lead">עוד אין פרויקטים. כל תווית נשמרת כאן אוטומטית מהרגע שמתחילים לבחור.</p>`;
   return[...S.items].sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,max||999).map(it=>{const st=it.step||8,cur=it.id===S.p.id&&S.started;
-    return`<div class="item ${cur?'cur':''}">${chk(it.id)}<button class="open" data-action="edit" data-id="${it.id}" aria-label="להמשיך בתווית ${esc(pname(it.c||it.t))}">${S.thumbs[it.id]?`<img class="pthumb" src="${S.thumbs[it.id]}" data-full="${it.id}" alt="להגדלה" data-action="pzopen" data-id="${it.id}" style="cursor:zoom-in">`:scene(it.p,st,'i'+it.id)}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mini">${canShoot()?`<button data-action="pshoot" data-id="${it.id}">${S.thumbs[it.id]?'צילום חדש':'לצלם'}</button>`:''}<button data-action="dup" data-id="${it.id}">לשכפל</button><button data-action="del" data-id="${it.id}" class="${S.delId===it.id?'ask':''}">${S.delId===it.id?'למחוק?':'מחיקה'}</button></span></div>`;}).join('');
+    return`<div class="item ${cur?'cur':''}">${chk(it.id)}<button class="open" data-action="gopen" data-id="${it.id}" aria-label="להגדיל את ${esc(it.p.title||pname(it.c||it.t))}">${S.thumbs[it.id]?`<img class="pthumb" src="${S.thumbs[it.id]}" data-full="${it.id}" alt="להגדלה" data-action="pzopen" data-id="${it.id}" style="cursor:zoom-in">`:scene(it.p,st,'i'+it.id)}</button><span class="mini">${canShoot()?`<button data-action="pshoot" data-id="${it.id}">${S.thumbs[it.id]?'צילום חדש':'לצלם'}</button>`:''}<button data-action="dup" data-id="${it.id}">לשכפל</button><button data-action="del" data-id="${it.id}" class="${S.delId===it.id?'ask':''}">${S.delId===it.id?'למחוק?':'מחיקה'}</button></span></div>`;}).join('');
 }
 function vHome(){
   const how=[['בוחרים','יין, בקבוק, צורת תווית ונייר'],['מוסיפים ציור','מעלים ציור, או מתארים את מה שבדמיון'],['מקבלים','צילום של הבקבוק ובריף מדויק להדפסה']];
