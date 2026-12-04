@@ -529,7 +529,7 @@ const D={
   closure:{capsule:'פקק שעם וקפסולה',wax:'פקק שעם וטבילת שעווה',bare:'פקק שעם חשוף',screw:'פקק הברגה',glass:'פקק זכוכית',sparkling:'פקק פטרייה וכלוב תיל',crown:'פקק כתר'},
   capsule:{black:['שחור','#18181a'],burgundy:['בורדו','#5b1220'],red:['אדום','#a3161f'],gold:['זהב','#b8943f'],copper:['נחושת','#a8643a'],tin:['כסוף','#b3b7bb'],white:['לבן','#e9e6df'],green:['ירוק','#2f4a35']},
   cut:{rect:'מלבן עומד',landscape:'מלבן שוכב',rounded:'מלבן מעוגל',square:'ריבוע',oval:'אליפסה',circle:'עיגול',shield:'מגן',arch:'קשת עליונה',gothic:'קשת מחודדת',octagon:'פינות קטומות',cartouche:'פינות קעורות',scallop:'שוליים מסולסלים',hexagon:'משושה',strip:'רצועה גבוהה',band:'פס רחב',full:'גוף מלא',slant:'חיתוך אלכסוני',wave:'קו גלי',torn:'קצה קרוע',diamond:'מעוין'},
-  division:{gallery:'גלריה: ציור למעלה וחתימת האמן מתחתיו',hommage:'הקדשה בכתב יד מעל הציור',darkband:'שם בזהב על רקע כהה, ציור בתחתית',painted:'ציור שעוטף את כל התווית',top:'ציור למעלה, אותיות למטה',full:'ציור על כל התווית',window:'חלון ממוסגר',medallion:'מדליון עגול',side:'ציור בצד, אותיות לצידו',minimal:'ציור קטן, הרבה נייר'},
+  division:{framed:'ציור ממוסגר עם פספרטו, כמו במוזיאון',triptych:'טריפטיך: הציור מחולק לשלושה לוחות',loupe:'פרט מוגדל בעיגול, על רקע הציור השקוף',horizon:'פס ציור באמצע התווית, מקצה לקצה',gallery:'גלריה: ציור למעלה וחתימת האמן מתחתיו',hommage:'הקדשה בכתב יד מעל הציור',darkband:'שם בזהב על רקע כהה, ציור בתחתית',painted:'ציור שעוטף את כל התווית',top:'ציור למעלה, אותיות למטה',full:'ציור על כל התווית',window:'חלון ממוסגר',medallion:'מדליון עגול',side:'ציור בצד, אותיות לצידו',minimal:'ציור קטן, הרבה נייר'},
   paper:{
     smooth:{l:'כותנה חלקה',c:'#f5f1e7',f:[.9,.9,1,.5,-.33]},
     felt:{l:'כותנה מרוקעת',c:'#f2ecdf',f:[.35,.35,2,1.1,-.42]},
@@ -552,7 +552,7 @@ const ROUND=new Set(['burgundy','burgheavy','champagne','rhone','provence']),COL
 D.lcolor={auto:['מותאם לציור',''],paper:['צבע הנייר',''],ivory:['שנהב','#efe6d3'],stone:['אבן','#d6d0c4'],black:['שחור','#151412'],bordeaux:['בורדו','#46141f'],navy:['כחול לילה','#1b2333'],olive:['זית','#3b4330']};
 const LCOL=p=>p.lcolor==='auto'?(p.lbg||''):(D.lcolor[p.lcolor]||D.lcolor.paper)[1],DARKL=c=>{if(!c)return false;const n=parseInt(c.slice(1),16);return((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)<110;};
 const FSER="'Bellefair','Frank Ruhl Libre',serif",FHAND="'Gveret Levin','Bellefair',cursive";
-const ARTDIV=['gallery','hommage','darkband','painted'];
+const ARTDIV=['gallery','hommage','darkband','painted','framed','triptych','loupe','horizon'];
 const nm=(k,v)=>{const x=D[k][v];return Array.isArray(x)?x[0]:(x&&x.l)||x};
 const LIGHT={
   chiaroscuro:{a:'#17110d',b:'#3b2a1b',g:'#241a12',f:'#4a2f1c',fl:'#e0b27a',ac:'#7a2a1c'},
@@ -564,7 +564,7 @@ const LIGHT={
 const WHY={
   bottle:{bordeaux:'בקבוק בורדו ישר ודפנותיו שטוחות, ולכן הוא נושא תווית גבוהה וגדולה בלי קמטים.',burgundy:'בקבוק בורגון מתעגל מוקדם בכתפיים, ולכן התווית נמוכה וצרה יותר.',champagne:'בקבוק שמפניה רחב ועבה, והתווית יושבת נמוך וקטנה יחסית.',alsace:'בקבוק אלזס גבוה ודק, ומתאים לתווית צרה וגבוהה.',rhone:'בקבוק רון משופע בכתפיים, ולכן התווית יושבת נמוך יחסית.',heavy:'בקבוק בורדו כבד משדר יוקרה ונושא תווית גדולה.',provence:'בקבוק פרובנס צר במותן, ולכן התווית קטנה וצרה.',port:'בקבוק פורט נמוך ורחב, עם מקום לתווית גדולה.',burgheavy:'בקבוק בורגון רחב וכבד משדר יוקרה, והתווית בו נמוכה.',slim:'בקבוק קינוח צר וגבוה, ולכן התווית צרה.'},
   cut:{landscape:'מלבן שוכב נותן לציור פורמט של נוף רחב, כמו חלון פנורמי.',rounded:'מלבן עם פינות מעוגלות רכות נראה ידידותי ונקי, ומחזיק טוב בהדבקה.',gothic:'קשת מחודדת מזכירה חלון של מנזר ונותנת לתווית אופי היסטורי.',cartouche:'פינות קעורות הן צורה קלאסית של תווית ישנה, מוקפדת ואלגנטית.',scallop:'שוליים מסולסלים מזכירים תוויות בורדו ישנות ומוסיפים קישוט עדין.',full:'תווית גוף מלא מכסה כמעט את כל הבקבוק, והציור הופך לעטיפה של הבקבוק כולו.',slant:'חיתוך אלכסוני שובר את הסימטריה ומושך את העין על המדף.',wave:'קו עליון גלי רך ומודרני, ומתאים לציור עם תנועה.',torn:'קצה קרוע נותן תחושה של נייר אמנות בעבודת יד.',diamond:'מעוין הוא צורה נועזת ונדירה, שבולטת מיד בין מלבנים.',rect:'מלבן עומד נותן לציור את השטח הרציף הגדול ביותר.',square:'ריבוע נראה שקט ומודרני, ומשאיר הרבה זכוכית גלויה.',arch:'קשת עליונה נותנת תחושה של חלון או שער ומרככת את התווית.',oval:'אליפסה קלאסית ורכה, אבל היא חותכת את פינות הציור.',strip:'רצועה גבוהה וצרה מדגישה את גובה הבקבוק.',band:'פס רחב ונמוך עוטף את הבקבוק ונותן לציור פורמט פנורמי.',circle:'עיגול נראה כמו חותם, והציור במרכזו.',shield:'צורת מגן מזכירה סמל משפחתי ומוסיפה מסורת.',octagon:'פינות קטומות נותנות מראה של תווית ישנה ומוקפדת.',hexagon:'משושה הוא צורה לא שגרתית שבולטת על המדף.'},
-  division:{gallery:'הציור תופס את החלק העליון מקצה לקצה. מתחתיו שורה קטנה עם שם האמן בכתב יד, ומתחת לה שם היין באות עדינה. כמו תווית של אספנים.',hommage:'שורת הקדשה בכתב יד מעל הציור, ומתחתיו שם היין. משדר מחווה לאמן ולרגע שבו היין נעשה.',darkband:'החלק העליון כהה, עם השם והסמל בזהב, והציור כפס צבעוני בתחתית. דרמטי ובולט על המדף.',painted:'הציור מכסה את כל התווית, והאותיות קטנות ועדינות עליו. התווית נראית כמו יצירה, לא כמו מוצר.',top:'הציור מקבל את רוב התווית והשם יושב מתחתיו על נייר נקי. כך קוראים את השם בקלות ורואים את הציור בלי הפרעה.',full:'הציור ממלא את כל התווית והשם יושב עליו. זו הבחירה הדרמטית ביותר, והיא מחייבת אזור שקט בציור מאחורי האותיות.',window:'הציור יושב בתוך מסגרת נייר, כמו תמונה תלויה על קיר.',medallion:'ציור עגול קטן במרכז, כמו חותם. הנייר והאותיות מובילים.',side:'הציור תופס חצי תווית והאותיות לצידו. פריסה לא שגרתית שבולטת על המדף.',minimal:'ציור קטן והרבה נייר ריק. משדר איפוק ויוקרה.'},
+  division:{framed:'הציור יושב בתוך שוליים רחבים עם קו זהב דק, כמו יצירה תלויה על קיר. מתחתיו שם היין ושורת קרדיט קטנה לאמן. מכבד ציור עם הרבה פרטים.',triptych:'הציור נחתך לשלושה לוחות צרים עם רווח ביניהם, כמו טריפטיך בכנסייה או בגלריה. מתאים לנוף או לציור רחב.',loupe:'כל הציור מופיע כרקע עדין ושקוף, ופרט אחד ממנו מוגדל בתוך עיגול עם טבעת זהב. מתאים לציור עם מרקם מכחול יפה.',horizon:'פס צר של הציור חוצה את התווית מקצה לקצה, עם הרבה נייר מעליו ומתחתיו. שקט, מינימליסטי ויוקרתי.',gallery:'הציור תופס את החלק העליון מקצה לקצה. מתחתיו שורה קטנה עם שם האמן בכתב יד, ומתחת לה שם היין באות עדינה. כמו תווית של אספנים.',hommage:'שורת הקדשה בכתב יד מעל הציור, ומתחתיו שם היין. משדר מחווה לאמן ולרגע שבו היין נעשה.',darkband:'החלק העליון כהה, עם השם והסמל בזהב, והציור כפס צבעוני בתחתית. דרמטי ובולט על המדף.',painted:'הציור מכסה את כל התווית, והאותיות קטנות ועדינות עליו. התווית נראית כמו יצירה, לא כמו מוצר.',top:'הציור מקבל את רוב התווית והשם יושב מתחתיו על נייר נקי. כך קוראים את השם בקלות ורואים את הציור בלי הפרעה.',full:'הציור ממלא את כל התווית והשם יושב עליו. זו הבחירה הדרמטית ביותר, והיא מחייבת אזור שקט בציור מאחורי האותיות.',window:'הציור יושב בתוך מסגרת נייר, כמו תמונה תלויה על קיר.',medallion:'ציור עגול קטן במרכז, כמו חותם. הנייר והאותיות מובילים.',side:'הציור תופס חצי תווית והאותיות לצידו. פריסה לא שגרתית שבולטת על המדף.',minimal:'ציור קטן והרבה נייר ריק. משדר איפוק ויוקרה.'},
   paper:{smooth:'כותנה חלקה שומרת על הפרטים הקטנים של הציור.',felt:'כותנה מרוקעת נותנת מגע של נייר אמנות ועדיין מדפיסה חד.',deep:'ריקוע עמוק מורגש מאוד ביד, אבל מטשטש פרטים עדינים.',laid:'פסי הוורז׳ה מזכירים נייר מכתבים ישן ומוסיפים אופי קלאסי.',heavy:'כותנה עבה מרגישה יוקרתית, אבל היא קשיחה ומתקשה להתעגל על בקבוק.',wet:'נייר עמיד במים לא מתקלף ולא מתפורר בדלי קרח או במקרר.'},
   print:{indigo:'דפוס דיגיטלי מתאים לסדרות קטנות ושומר על פרטים, אבל אזורים כהים מאוד נוטים להיסתם.',cmyk:'אופסט בארבעה צבעים נותן מעברים רכים, אבל אדום עז יוצא בו מעט עמום.',pantone:'צבע פנטון נוסף מדפיס את האדום של החוט בדיו משלו, ולכן הוא נשאר זוהר.',silk:'דפוס משי מניח שכבת צבע עבה ומורגשת. הוא מתאים לכתמים ברורים ולא לפרטים קטנים.',tbd:'בית הדפוס עוד לא נבחר, ולכן הקובץ מוכן בתקן שמתאים לכל שיטה.'},
   light:{chiaroscuro:'אור אחד חזק מתוך חושך יוצר דרמה ועומק.',golden:'אור שקיעה חם מחמיא לעור, לאדמה ולענבים.',north:'אור רך ואחיד, שקט וקריא גם בגודל קטן.',back:'אור מאחור הופך את הדמות לצללית ברורה שנקראת מרחוק.',noon:'אור צהריים חד וצללים קצרים, תחושה של קיץ ישראלי.',candle:'אור נר קטן וחם, אינטימי מאוד.'},
@@ -614,7 +614,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=59,APPDATE='03.12.2026';
+const APPVER=60,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -681,7 +681,7 @@ function recDims(p){
   if(p.cut==='strip')h=Math.min(h,pn-8);
   return[Math.round(w),Math.round(h)];
 }
-function recType(p){return Math.round(p.h*({gallery:.4,hommage:.36,darkband:.36,painted:.16,top:.27,full:.24,window:.26,medallion:.28,side:.27,minimal:.32}[p.division]));}
+function recType(p){return Math.round(p.h*({framed:.3,triptych:.34,loupe:.32,horizon:.3,gallery:.4,hommage:.36,darkband:.36,painted:.16,top:.27,full:.24,window:.26,medallion:.28,side:.27,minimal:.32}[p.division]));}
 function setParam(k,v){
   const p=S.p;p[k]=v;if(k==='painting'){p.bank='';p.pz=1;p.px=0;p.py=0;p.paintAR=0;if(v)setAR(p);}S.shot=false;S.photo='';if(k[0]==='s')applyStory(p);
   if(k==='bottle'||k==='cut'){[p.w,p.h]=recDims(p);p.typeH=recType(p);}
@@ -696,7 +696,11 @@ function geo(p){
   const B=D.bottle[p.bottle],r=B.d/2,circ=Math.PI*B.d,{w,h}=p,m=p.margin,tH=p.typeH,rH=p.regH;
   const R=p.labeler==='auto'?1.5:0,bp=h*({shield:.14,hexagon:.17,circle:.1,oval:.06,diamond:.24,scallop:.05,torn:.04,slant:.1,cartouche:.03}[p.cut]||0),ib=h-m-rH-bp;
   let art,type;
-  if(p.division==='gallery'){art={x:m,y:m,w:w-2*m,h:ib-tH-m};type={x:m,y:ib-tH,w:w-2*m,h:tH};}
+  if(p.division==='framed'){const fx=Math.max(m,w*.1),fy=Math.max(m,h*.07);art={x:fx,y:fy,w:w-2*fx,h:ib-tH-fy-h*.03,frame:true};type={x:m,y:ib-tH,w:w-2*m,h:tH};}
+  else if(p.division==='triptych'){art={x:m,y:m,w:w-2*m,h:ib-tH-m,tri:Math.max(1.2,w*.025)};type={x:m,y:ib-tH,w:w-2*m,h:tH};}
+  else if(p.division==='loupe'){const avail=ib-tH-m,d=Math.min(w-2*m,avail)*.82;art={x:w/2-d/2,y:m+(avail-d)/2,w:d,h:d,round:true,loupe:true};type={x:m,y:ib-tH,w:w-2*m,h:tH};}
+  else if(p.division==='horizon'){art={x:0,y:h*.36,w,h:h*.28};type={x:m,y:m,w:w-2*m,h:ib-m};}
+  else if(p.division==='gallery'){art={x:m,y:m,w:w-2*m,h:ib-tH-m};type={x:m,y:ib-tH,w:w-2*m,h:tH};}
   else if(p.division==='hommage'){const dl=Math.max(5,h*.09);art={x:m+3,y:m+dl,w:w-2*m-6,h:ib-tH-m-dl};type={x:m,y:ib-tH,w:w-2*m,h:tH,dl};}
   else if(p.division==='darkband'){type={x:m,y:m,w:w-2*m,h:tH};art={x:m,y:m+tH,w:w-2*m,h:ib-tH-m};}
   else if(p.division==='painted'){art={x:0,y:0,w,h};type={x:m,y:ib-tH,w:w-2*m,h:tH,over:true,clear:true};}
@@ -824,6 +828,19 @@ function artText(p,g,ink,dark,id,rev){
     const n=ns(t.h*.24);
     s+=T(cx,t.y+t.h*.58,n,esc(p.name),{f:`url(#${id}au)`})+T(cx,t.y+t.h*.58+n*.85,Math.min(2.8,t.w/15),esc(p.winery),{f:'#cdbf9f',ls:.6})+T(cx,t.y+t.h*.58+n*.85+3.6,Math.min(2.6,t.w/15),esc(p.vintage),{f:'#cdbf9f',ltr:1,ls:.4});
     s+=`<path d="M${a.x} ${a.y}H${a.x+a.w}" stroke="url(#${id}au)" stroke-width=".35"/>`;
+  }else if(p.division==='framed'){
+    const top=a.y+a.h+4,rest=t.y+t.h-top,n=ns(rest*.34),cap=Math.max(1.8,Math.min(2.4,w/32));
+    s+=T(cx,top+n*.95,n,esc(p.name),{f:nameFill})+T(cx,top+n*.95+Math.min(n*.62,4.2),Math.min(2.7,t.w/15),esc(p.winery),{ls:.6})
+      +T(cx,top+n*.95+Math.min(n*.62,4.2)+cap*2.2,cap,`${artist} · שמן על בד · ${esc(p.vintage)}`,{f:soft,ls:.2});
+  }else if(p.division==='triptych'||p.division==='loupe'){
+    const top=a.y+a.h+(p.division==='loupe'?2:1),rest=t.y+t.h-top,n=ns(rest*.34),sig=Math.max(2.4,Math.min(3.4,w/24));
+    s+=T(p.division==='loupe'?a.x+a.w*.92:a.x+a.w-.5,top+sig*.9,sig,artist,{a:'end',f:soft,ff:FHAND});
+    const y0=top+sig*1.6+rest*.12;
+    s+=T(cx,y0,Math.min(2.8,t.w/15),esc(p.winery),{ls:.6})+T(cx,y0+n*1.1,n,esc(p.name),{f:nameFill})+T(cx,y0+n*1.1+Math.min(n*.75,5),Math.min(2.8,t.w/14),esc(p.vintage),{ltr:1,ls:.4});
+  }else if(p.division==='horizon'){
+    const n=ns((a.y-t.y)*.4);
+    s+=T(cx,t.y+(a.y-t.y)*.32,Math.min(2.8,t.w/15),esc(p.winery),{ls:.7})+T(cx,a.y-(a.y-t.y)*.18,n,esc(p.name),{f:nameFill});
+    const by=a.y+a.h;s+=T(cx,by+(t.y+t.h-by)*.32,Math.min(3,t.w/13),esc(p.vintage),{ltr:1,ls:.5})+T(cx,by+(t.y+t.h-by)*.66,Math.max(2.4,w/24),artist,{f:soft,ff:FHAND});
   }else if(p.division==='painted'){
     const n=ns(t.h*.32),y=t.y+t.h*.55,lt=p.lbg&&!DARKL(p.lbg),fc=lt?'#2a241e':'#fbf6ea',sh=lt?'#fff':'#000';
     s+=`<defs><filter id="${id}sh" x="-20%" y="-50%" width="140%" height="200%"><feDropShadow dx="0" dy=".25" stdDeviation=".5" flood-color="${sh}" flood-opacity="${lt?.5:.6}"/></filter></defs><g filter="url(#${id}sh)">`
@@ -835,7 +852,7 @@ function artText(p,g,ink,dark,id,rev){
 function labelInner(p,g,rev,id){
   const{w,h}=p,sd=shapeD(p.cut,0,0,w,h,g.R),a=g.art,t=g.type,P=D.paper[p.paper],LC=LCOL(p)||(p.division==='darkband'?'#151412':''),dark=DARKL(LC),ink=dark?'#eadfc6':'#27231f',bgc=LC||(rev>=5?P.c:'#f8f6f1');
   if(rev<2)return`<path d="${sd}" fill="none" stroke="#fff" stroke-width=".6" stroke-dasharray="2.2 2" opacity=".65"/>`;
-  let s=`<defs><clipPath id="${id}lc"><path d="${sd}"/></clipPath>${a.round?`<clipPath id="${id}ac"><circle cx="${a.x+a.w/2}" cy="${a.y+a.h/2}" r="${a.w/2}"/></clipPath>`:`<clipPath id="${id}ac"><rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}"/></clipPath>`}
+  let s=`<defs><clipPath id="${id}lc"><path d="${sd}"/></clipPath>${a.round?`<clipPath id="${id}ac"><circle cx="${a.x+a.w/2}" cy="${a.y+a.h/2}" r="${a.w/2}"/></clipPath>`:a.tri?`<clipPath id="${id}ac">${[0,1,2].map(i=>{const pw=(a.w-2*a.tri)/3;return`<rect x="${a.x+i*(pw+a.tri)}" y="${a.y}" width="${pw}" height="${a.h}"/>`;}).join('')}</clipPath>`:`<clipPath id="${id}ac"><rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}"/></clipPath>`}
     ${rev>=5?noise(id+'pn','#8a7a5c',...P.f):''}<linearGradient id="${id}au" x2="0" y2="1"><stop stop-color="#e6c873"/><stop offset=".5" stop-color="#a8822e"/><stop offset="1" stop-color="#e0bf68"/></linearGradient></defs>`;
   s+=`<path d="${sd}" fill="${bgc}"/>`;
   if(rev>=5)s+=`<g clip-path="url(#${id}lc)"><rect width="${w}" height="${h}" filter="url(#${id}pn)" opacity=".55"/>${p.paper==='laid'?Array.from({length:Math.ceil(w/3)},(_,i)=>`<path d="M${i*3+1} 0V${h}" stroke="#a89878" stroke-width=".15" opacity=".5"/>`).join(''):''}</g>`;
@@ -844,7 +861,11 @@ function labelInner(p,g,rev,id){
   if(rev>=4){
     if(rev>=6){
       const useL=rev>=7?p.light:'north',useT=rev>=7?p.temp:'neutral',useTh=rev>=7?p.thread:'none';
-      s+=`<g clip-path="url(#${id}ac)">${p.painting?paintImg(p,a):`<svg x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${painting(p.subject,useL,useT,useTh,id+'p')}</svg>`}${rev>=5&&p.enh.includes('uv')?`<path d="M${a.x+a.w*.1} ${a.y}L${a.x+a.w*.4} ${a.y}L${a.x+a.w*.15} ${a.y+a.h}L${a.x-a.w*.15} ${a.y+a.h}Z" fill="#fff" opacity=".1"/>`:''}</g>`;
+      if(a.loupe&&p.painting){const full={x:0,y:0,w,h};s+=`<g opacity=".16">${paintImg(p,full)}</g><circle cx="${a.x+a.w/2}" cy="${a.y+a.h/2}" r="${a.w/2+.9}" fill="${bgc}"/>`;}
+      if(a.frame)s+=`<rect x="${a.x-2.2}" y="${a.y-2.2}" width="${a.w+4.4}" height="${a.h+4.4}" fill="${dark?'#00000033':'#ffffff66'}" stroke="url(#${id}au)" stroke-width=".35"/>`;
+      s+=`<g clip-path="url(#${id}ac)">${p.painting?(a.loupe?paintImg(Object.assign({},p,{pz:(p.pz||1)*2.4}),a):paintImg(p,a)):`<svg x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${painting(p.subject,useL,useT,useTh,id+'p')}</svg>`}${rev>=5&&p.enh.includes('uv')?`<path d="M${a.x+a.w*.1} ${a.y}L${a.x+a.w*.4} ${a.y}L${a.x+a.w*.15} ${a.y+a.h}L${a.x-a.w*.15} ${a.y+a.h}Z" fill="#fff" opacity=".1"/>`:''}</g>`;
+      if(a.loupe)s+=`<circle cx="${a.x+a.w/2}" cy="${a.y+a.h/2}" r="${a.w/2}" fill="none" stroke="url(#${id}au)" stroke-width=".5"/>`;
+      if(a.frame)s+=`<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width=".25"/>`;
     }else{
       const box=a.round?`<circle cx="${a.x+a.w/2}" cy="${a.y+a.h/2}" r="${a.w/2}" fill="#e7e1d3" stroke="#aaa294" stroke-width=".4" stroke-dasharray="2 1.4"/>`:`<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="#e7e1d3" stroke="#aaa294" stroke-width=".4" stroke-dasharray="2 1.4"/>`;
       s+=box+`<g clip-path="url(#${id}ac)"><path d="M${a.x} ${a.y}L${a.x+a.w} ${a.y+a.h}M${a.x+a.w} ${a.y}L${a.x} ${a.y+a.h}" stroke="#bdb5a6" stroke-width=".3"/></g>`;
@@ -917,6 +938,10 @@ function vis(spec,pid){
     else if(t==='medallion')inner=art(x+12,y+8,22,22,1)+lines(x,y+42,w);
     else if(t==='emboss')inner=`<circle cx="${x+w/2}" cy="${y+20}" r="12" fill="#f3efe6" stroke="#fff" stroke-width="1.6"/><circle cx="${x+w/2+.8}" cy="${y+20.8}" r="12" fill="none" stroke="#b9b2a2" stroke-width="1"/>`+lines(x,y+42,w);
     else if(t==='prestige')return wrap(paperBg+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#161614"/><rect x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" fill="none" stroke="#c9a24a" stroke-width=".8"/><circle cx="${x+w/2}" cy="${y+22}" r="8" fill="none" stroke="#c9a24a" stroke-width="1.2"/><rect x="${x+10}" y="${y+40}" width="${w-20}" height="4" fill="#c9a24a"/><rect x="${x+15}" y="${y+49}" width="${w-30}" height="2" fill="#8a7436"/>`);
+    else if(t==='framed')inner=`<rect x="${x+7}" y="${y+5}" width="${w-14}" height="34" fill="none" stroke="#b08a3a" stroke-width="1"/>`+art(x+9,y+7,w-18,30)+lines(x,y+46,w);
+    else if(t==='triptych')inner=art(x+2,y+2,(w-8)/3,34)+art(x+4+(w-8)/3,y+2,(w-8)/3,34)+art(x+6+2*(w-8)/3,y+2,(w-8)/3,34)+lines(x,y+44,w);
+    else if(t==='loupe')inner=`<g opacity=".25">${art(x,y,w,h)}</g><circle cx="${x+w/2}" cy="${y+21}" r="17" fill="#f4efe5"/>`+`<clipPath id="${id}lp"><circle cx="${x+w/2}" cy="${y+21}" r="16"/></clipPath><g clip-path="url(#${id}lp)">${art(x+w/2-24,y,48,42)}</g><circle cx="${x+w/2}" cy="${y+21}" r="16" fill="none" stroke="#b08a3a" stroke-width="1"/>`+lines(x,y+44,w);
+    else if(t==='horizon')inner=`<rect x="${x+16}" y="${y+10}" width="${w-32}" height="2" fill="#8c867c"/><rect x="${x+11}" y="${y+16}" width="${w-22}" height="4" fill="#3a3632"/>`+art(x,y+24,w,16)+`<rect x="${x+20}" y="${y+46}" width="${w-40}" height="2.4" fill="#3a3632"/><path d="M${x+w/2-8} ${y+54}q3-3 5 0t5 0t5 0" stroke="#6b645a" stroke-width=".8" fill="none"/>`;
     else if(t==='gallery')inner=art(x+2,y+2,w-4,30)+`<rect x="${x+4}" y="${y+35}" width="12" height="1.4" fill="#8c867c"/><path d="M${x+w-16} ${y+36}q3-3 5 0t5 0" stroke="#3a3632" stroke-width=".8" fill="none"/>`+lines(x,y+44,w);
     else if(t==='hommage')inner=`<path d="M${x+9} ${y+8}q4-4 8 0t8 0t8 0t8 0" stroke="#3a3632" stroke-width=".9" fill="none"/>`+art(x+5,y+13,w-10,26)+lines(x,y+46,w);
     else if(t==='darkband')return wrap(paperBg+`<defs><linearGradient id="${id}" x2="1" y2="1"><stop stop-color="#d9903e"/><stop offset=".5" stop-color="#7a3a1e"/><stop offset="1" stop-color="#2a1c14"/></linearGradient></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#161614"/><circle cx="${x+w/2}" cy="${y+12}" r="5" fill="none" stroke="#c9a24a" stroke-width="1"/><rect x="${x+10}" y="${y+22}" width="${w-20}" height="4" fill="#c9a24a"/><rect x="${x+15}" y="${y+29}" width="${w-30}" height="2" fill="#8a7436"/><rect x="${x}" y="${y+38}" width="${w}" height="${h-38}" fill="url(#${id})"/>`);
@@ -950,7 +975,7 @@ function vis(spec,pid){
 }
 
 /* ═════════ 6. Wizard step definitions ═════════ */
-const DIVG=[['classic','קלאסי',['top','full','window','medallion','side','minimal']],['art','אומנותי',['gallery','hommage','darkband','painted']]];
+const DIVG=[['classic','קלאסי',['top','full','window','medallion','side','minimal']],['art','אומנותי',['gallery','hommage','darkband','painted','framed','triptych','loupe','horizon']]];
 const divTab=p=>DIVG.find(g=>g[0]===S.divTab)||DIVG.find(g=>g[2].includes(p.division))||DIVG[0];
 const CUTG=[['common','נפוצות',['rect','landscape','rounded','square','oval','circle']],['classic','קלאסיות',['shield','arch','gothic','octagon','cartouche','scallop','hexagon']],['modern','מודרניות',['strip','band','full','slant','wave','torn','diamond']]];
 const opts=(k,v)=>Object.keys(D[k]).map(x=>[x,nm(k,x),v(x)]);
