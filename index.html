@@ -632,7 +632,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=75,APPDATE='03.12.2026';
+const APPVER=77,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1608,8 +1608,8 @@ async function stampBlob(blob,p){try{await (document.fonts&&document.fonts.ready
   return await new Promise(r=>c.toBlob(b=>r(b||blob),'image/jpeg',.93));}
 /* ── real PDF catalogue: pages drawn on canvas, wrapped in a minimal PDF ── */
 /* צילום ברזולוציה מלאה (עד 3200 פיקסלים בצד הארוך) כ־JPEG, לשכבה נפרדת בקטלוג */
-async function hiJpeg(img){try{const k=Math.min(1,3200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
-  c.getContext('2d').drawImage(img,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return{jpg:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height};}catch(e){return null;}}
+async function hiJpeg(img,badge){try{const k=Math.min(1,3200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);if(badge)badge(c.getContext('2d'),c.width/img.width);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return{jpg:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height};}catch(e){return null;}}
 function pdfBytes(pages){/* pages: [{jpg,w,h,W,H,imgs:[{jpg,w,h,cell:[x,y,w,h],at:[x,y,w,h]}]}]: רקע העמוד ומעליו כל צילום ברזולוציה המלאה שלו */
   const enc=new TextEncoder(),parts=[],offs=[];let len=0,next=3;
   const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length;};
@@ -1639,7 +1639,7 @@ function wrapLines(x,text,maxW){const words=String(text).split(' '),out=[];let l
 const DIVORD=['gallery','framed','hommage','horizon','triptych','loupe','darkband','painted','top','full','window','medallion','side','minimal'];
 const DIVN={gallery:'גלריה',framed:'ממוסגר',hommage:'הקדשה בכתב יד',horizon:'פס אופק',triptych:'טריפטיך',loupe:'פרט מוגדל',darkband:'רקע כהה',painted:'ציור עוטף',top:'ציור למעלה',full:'ציור מלא',window:'חלון',medallion:'מדליון',side:'ציור בצד',minimal:'מינימלי'};
 async function buildCatalog(){
-  const W=1654,H=2339,M=110,GAP=44,COLS=3,CW=(W-2*M-GAP*(COLS-1))/COLS,IH=Math.round(CW*1.1),MH=250,RH=IH+MH+GAP,RUN=70,CHH=170,SBH=120;
+  const W=1654,H=2339,M=110,GAP=44,COLS=3,CW=(W-2*M-GAP*(COLS-1))/COLS,IH=Math.round(CW*1.25),MH=0,RH=IH+MH+GAP,RUN=70,CHH=170,SBH=120;
   const F1='"Frank Ruhl Libre","Noto Serif Hebrew",serif',F2='"IBM Plex Sans Hebrew","Noto Sans Hebrew",Arial,sans-serif',FM='"IBM Plex Mono",monospace';
   try{await Promise.all([`500 40px ${F1}`,`900 40px ${F1}`,`400 30px ${F2}`,`600 30px ${F2}`,`500 30px ${FM}`].map(f=>document.fonts.load(f)));}catch(e){}
   const cats=[['red','יין אדום','#6e1f2c'],['white','יין לבן','#b59a3c'],['rose','רוזה','#c9737f'],['other','אחרים','#77756f']];
@@ -1649,12 +1649,12 @@ async function buildCatalog(){
     const subs=[...new Set(its.map(it=>it.p.division))].sort((a,b)=>(DIVORD.indexOf(a)+99)%99-(DIVORD.indexOf(b)+99)%99)
       .map(d=>({d,its:its.filter(it=>it.p.division===d).sort((a,b)=>String(a.p.code).localeCompare(String(b.p.code),'en',{numeric:true}))}));
     chaps.push({c,label,col,n:its.length,subs});}
-  const plan=[];let pg,y,colN;
+  const plan=[];let pg,y,colN,NO=0;
   const np=(ch,sub)=>{pg={ch,sub,heads:[],cells:[]};plan.push(pg);y=M+RUN;colN=0;};
   for(const ch of chaps){np(ch,null);ch.page=plan.length;pg.heads.push({t:'ch',ch,y});y+=CHH;
     for(const sb of ch.subs){if(y+SBH+IH+MH>H-M)np(ch,sb);sb.page=plan.length;if(!pg.sub)pg.sub=sb;pg.heads.push({t:'sb',sb,y});y+=SBH;colN=0;
       for(const it of sb.its){if(colN===COLS){colN=0;y+=RH;}if(y+IH+MH>H-M){np(ch,sb);colN=0;}
-        pg.cells.push({it,cx:W-M-colN*(CW+GAP)-CW,y});colN++;}
+        pg.cells.push({it,cx:W-M-colN*(CW+GAP)-CW,y,no:++NO});colN++;}
       y+=RH;}}
   /* 2. ציור */
   const pages=[],SC=1.5;let cv,x,imgs=[],pageNo=0;
@@ -1673,6 +1673,7 @@ async function buildCatalog(){
       let desc=dd(sb.d);x.font=`400 24px ${F2}`;const room=W-2*M-28-w1-280;while(x.measureText(desc).width>room&&desc.length>4)desc=desc.slice(0,-2);if(desc!==dd(sb.d))desc+='…';
       T(desc,W-M-28-w1-24,yy,`400 24px ${F2}`,'#8a877f');T(`${sb.its.length} · עמ׳ ${sb.page+1}`,M,yy,`400 26px ${FM}`,'#77756f','left');yy+=lh;}
     yy+=lh*.5;}
+  T(`נספח טכני: מפרט לכל בקבוק לפי המספר שלו · עמ׳ ${plan.length+2}`,W-M,yy+lh*.4,`600 28px ${F2}`,'#1d1d1b');
   await flush();
   let done=0;const total=chaps.reduce((n,c)=>n+c.n,0);
   for(const pgp of plan){canvas();
@@ -1685,18 +1686,29 @@ async function buildCatalog(){
       const full=await gFull(it.id);let img;try{img=await loadImg(full||('data:image/png;base64,'+await svgToPng(sceneSvg(p),900,1140)));}catch(e){img=null;}
       x.save();x.beginPath();x.rect(cx,cy,CW,IH);x.clip();x.fillStyle='#efeeeb';x.fillRect(cx,cy,CW,IH);
       if(img){const k=Math.max(CW/img.width,IH/img.height),iw=img.width*k,ih=img.height*k;x.drawImage(img,cx+(CW-iw)/2,cy+(IH-ih)/2,iw,ih);
-        if(full){const hi=await hiJpeg(img);if(hi)imgs.push({jpg:hi.jpg,w:hi.w,h:hi.h,cell:[cx,cy,CW,IH],at:[cx+(CW-iw)/2,cy+(IH-ih)/2,iw,ih]});}}
-      x.restore();x.strokeStyle='#dcdad5';x.lineWidth=2;x.strokeRect(cx,cy,CW,IH+MH);
-      const R=cx+CW-22,L=cx+22;let ty=cy+IH+56;
-      x.direction='rtl';T(p.title||p.name,R,ty,`600 38px ${F1}`,'#1d1d1b');
-      if(p.code){x.font=`500 26px ${FM}`;const tw=x.measureText(p.code).width+26;x.strokeStyle='#b9b7b1';x.lineWidth=2;x.beginPath();x.roundRect?x.roundRect(L,ty-34,tw,44,22):x.rect(L,ty-34,tw,44);x.stroke();x.direction='ltr';T(p.code,L+13,ty-2,`500 26px ${FM}`,'#333','left');x.direction='rtl';}
-      ty+=50;const short=v=>String(v).split(',')[0];
-      const lines=[`${p.vintage||''} · ${p.abv||''}% · ${short(nm('bottle',p.bottle))}, ${nm('glass',p.glass)}`,`תווית ${nm('cut',p.cut)} · ${p.w}×${p.h} מ״מ`,`${nm('paper',p.paper)}${(p.enh||[]).length?' · '+p.enh.map(e=>nm('enh',e)).join(', '):''}`];
-      x.font=`400 25px ${F2}`;x.fillStyle='#55534e';x.textAlign='right';
-      for(const ln of lines){const ws=wrapLines(x,ln,CW-44);let t=ws[0]||'';if(ws.length>1){while(x.measureText(t+'…').width>CW-44&&t.length>3)t=t.slice(0,-1);t+='…';}if(ty>cy+IH+MH-24)break;x.fillText(t,R,ty);ty+=38;}
-      if(!full&&ty<cy+IH+MH-10){T('הדמיה, עוד בלי צילום',R,ty,`italic 400 23px ${F2}`,'#a3a19b');}
+        if(full){const ax=cx+(CW-iw)/2,ay=cy+(IH-ih)/2;/* המספר מצויר גם בתוך הצילום המלא, אחרת השכבה המלאה מכסה אותו */
+          const hi=await hiJpeg(img,(c2,kk)=>{const f=kk/k,t=String(cl.no);c2.font=`600 ${30*f}px ${FM}`;const tw=Math.max(56,c2.measureText(t).width/f+28),bx=(cx+CW-tw-14-ax)*f,by=(cy+14-ay)*f;
+            c2.fillStyle='rgba(255,255,255,.92)';c2.beginPath();c2.roundRect?c2.roundRect(bx,by,tw*f,48*f,24*f):c2.rect(bx,by,tw*f,48*f);c2.fill();c2.fillStyle='#1d1d1b';c2.textAlign='center';c2.textBaseline='alphabetic';c2.fillText(t,bx+tw*f/2,by+34*f);});
+          if(hi)imgs.push({jpg:hi.jpg,w:hi.w,h:hi.h,cell:[cx,cy,CW,IH],at:[ax,ay,iw,ih]});}}
+      x.restore();x.strokeStyle='#dcdad5';x.lineWidth=2;x.strokeRect(cx,cy,CW,IH);
+      {const t=String(cl.no);x.font=`600 30px ${FM}`;const tw=Math.max(56,x.measureText(t).width+28);x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.roundRect?x.roundRect(cx+CW-tw-14,cy+14,tw,48,24):x.rect(cx+CW-tw-14,cy+14,tw,48);x.fill();
+        x.direction='ltr';T(t,cx+CW-14-tw/2,cy+48,`600 30px ${FM}`,'#1d1d1b','center');x.direction='rtl';}
       done++;S.gmsg=`מכינים את הקטלוג… ${done} מתוך ${total}`;const g=document.querySelector('.gpdf-msg');if(g)g.textContent=S.gmsg;}
     await flush();}
+  /* נספח טכני: לפי מספר, רק מפרט */
+  const rows=plan.flatMap(pp=>pp.cells),sh=v=>String(v||'').split(',')[0].split(' (')[0];
+  const cols=[['#',70],['יין',110],['בקבוק',170],['זכוכית',170],['סגירה',180],['צבע פקק',140],['תווית',180],['מ״מ',150],['נייר',190],['בציר · %',210]];
+  const tot=cols.reduce((n,c)=>n+c[1],0),kx=(W-2*M)/tot,RHT=46;let ri=0;
+  while(ri<rows.length){canvas();let ty=M+20;
+    if(ri===0){T('נספח טכני',W-M,ty+50,`500 60px ${F1}`,'#1d1d1b');ty+=90;T('המספר הוא המספר שעל הצילום בקטלוג. מידות התווית: רוחב × גובה.',W-M,ty+10,`400 24px ${F2}`,'#77756f');ty+=50;}
+    else{T('נספח טכני · המשך',W-M,ty+30,`500 30px ${F2}`,'#55534e');ty+=60;}
+    const head=()=>{let xx=W-M;x.fillStyle='#1d1d1b';x.fillRect(M,ty,W-2*M,RHT);for(const[c,w]of cols){T(c,xx-10,ty+31,`600 22px ${F2}`,'#fff');xx-=w*kx;}ty+=RHT;};head();
+    while(ri<rows.length&&ty+RHT<H-M-40){const p=rows[ri].it.p,v=[String(rows[ri].no),sh(nm('wine',p.wine)),sh(nm('bottle',p.bottle)),sh(nm('glass',p.glass)),sh(nm('closure',p.closure)),p.closure==='cork'&&!p.capsule?'—':sh(nm('capsule',p.capsule)),sh(nm('cut',p.cut)),`${p.w}×${p.h}`,sh(nm('paper',p.paper))+((p.enh||[]).length?' +'+p.enh.length:''),`${p.vintage||''} · ${p.abv||''}%`];
+      if(ri%2){x.fillStyle='#f5f4f1';x.fillRect(M,ty,W-2*M,RHT);}let xx=W-M;
+      v.forEach((t,i)=>{const w=cols[i][1]*kx-16;x.font=`${i?400:600} 22px ${i===0||i===7||i===9?FM:F2}`;let tt=t;while(x.measureText(tt).width>w&&tt.length>2)tt=tt.slice(0,-1);if(tt!==t)tt+='…';
+        x.direction=(i===0||i===7||i===9)?'ltr':'rtl';T(tt,i===0||i===7||i===9?xx-w:xx-10,ty+31,x.font,'#2a2825',i===0||i===7||i===9?'left':'right');x.direction='rtl';xx-=cols[i][1]*kx;});
+      ty+=RHT;ri++;}
+    x.strokeStyle='#dcdad5';x.lineWidth=1;x.strokeRect(M,M,0,0);await flush();}
   return pdfBytes(pages);
 }
 async function catalogPdf(){
