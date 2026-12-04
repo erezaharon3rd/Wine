@@ -634,7 +634,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=81,APPDATE='03.12.2026';
+const APPVER=82,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1654,7 +1654,7 @@ async function buildCatalog(part){part=part||'all';const P=k=>part==='all'||part
   if(part==='photos'){RUN=0;CHH=0;SBH=60;}
   const plan=[];let pg,y,colN,NO=0;
   const np=(ch,sub)=>{pg={ch,sub,heads:[],cells:[]};plan.push(pg);y=M+RUN+(part==='photos'&&plan.length===1?170:0);colN=0;};
-  for(const ch of chaps){np(ch,null);ch.page=plan.length;pg.heads.push({t:'ch',ch,y});y+=CHH;
+  for(const ch of chaps){if(CLEAN&&plan.length){if(colN){colN=0;y+=RH;}}else np(ch,null);ch.page=plan.length;pg.heads.push({t:'ch',ch,y});y+=CHH;
     for(const sb of ch.subs){if(CLEAN){sb.page=plan.length;}else{if(y+SBH+IH+MH>H-M)np(ch,sb);sb.page=plan.length;if(!pg.sub)pg.sub=sb;pg.heads.push({t:'sb',sb,y});y+=SBH;colN=0;}
       for(const it of sb.its){if(colN===COLS){colN=0;y+=RH;}if(y+IH+MH>H-M){np(ch,sb);colN=0;}
         pg.cells.push({it,cx:W-M-colN*(CW+GAP)-CW,y,no:++NO});colN++;}
