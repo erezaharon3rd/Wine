@@ -632,7 +632,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=73,APPDATE='03.12.2026';
+const APPVER=74,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -2060,7 +2060,7 @@ function start(){
   restore();
   const h=location.hash.slice(1);if(['home','build','saved','gallery','sel'].includes(h))S.view=h;
   document.addEventListener('click',ev=>{const e=ev.target.closest('[data-action]');if(!e||e.disabled)return;const f=ACT[e.dataset.action];if(f){try{f(e,ev);}catch(err){console.error(err);}}});
-  document.addEventListener('input',ev=>{const e=ev.target;if(e.dataset&&e.dataset.adj){adjInput(e.dataset.adj,+e.value);return;}if(e.dataset&&e.dataset.pz){S.p[e.dataset.pz]=+e.value;S.photo='';const o=$('pz-o');if(o)o.textContent='×'+(+e.value).toFixed(2);updatePlacer();persist();return;}
+  document.addEventListener('input',ev=>{const e=ev.target;if(e.dataset&&e.dataset.adj){adjInput(e.dataset.adj,+e.value);return;}if(e.dataset&&e.dataset.pz){S.p[e.dataset.pz]=+e.value;S.photo='';const o=$('pz-o');if(o)o.textContent='×'+(+e.value).toFixed(2);updatePlacer();persist();clearTimeout(S.nudT);S.nudT=setTimeout(refreshMock,200);return;}
     if(e.dataset&&e.dataset.k&&(e.tagName==='INPUT'||e.tagName==='TEXTAREA')&&e.type!=='file'){S.p[e.dataset.k]=e.value;if(e.dataset.k==='sUnique'){applyStory(S.p);[0,1,2].forEach(i=>{const t=$('st-t-'+i);if(t)t.textContent=storyText(S.p,i);});}S.shot=false;S.started=true;persist();refreshMock();}});
   document.addEventListener('change',ev=>{const t=ev.target;if(['up','cam','upall'].includes(t.id)&&t.files&&t.files.length){const fs=[...t.files];t.value='';onUploads(fs,t.id!=='upall');}});
   document.addEventListener('keydown',ev=>{if(ev.key==='Escape')$('layer').innerHTML='';});
