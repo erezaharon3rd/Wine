@@ -632,7 +632,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=77,APPDATE='03.12.2026';
+const APPVER=78,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1662,26 +1662,33 @@ async function buildCatalog(){
     x.textAlign='center';x.fillStyle='#a3a19b';x.font=`400 24px ${F2}`;x.fillText(String(pageNo),W/2,H-50);};
   const flush=async()=>{const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));pages.push({jpg:new Uint8Array(await b.arrayBuffer()),w:cv.width,h:cv.height,imgs,W,H});};
   const T=(t,xx,yy,font,fill,al)=>{x.font=font;x.fillStyle=fill;x.textAlign=al||'right';x.fillText(t,xx,yy);};
-  /* עמוד ראשון: הכותרת ומפת הקטלוג */
-  canvas();let yy=M+62;T('יין ואמנות ישראלית',W-M,yy,`500 72px ${F1}`,'#1d1d1b');
-  yy+=40;x.fillStyle='#d6d4cf';x.fillRect(M,yy,W-2*M,2);yy+=70;
-  T('הקטלוג מסודר לפי סוג היין, ובתוך כל סוג לפי סגנון התווית. בראש כל עמוד כתוב באיזה חלק נמצאים.',W-M,yy,`400 28px ${F2}`,'#55534e');yy+=80;
-  const lh=Math.max(46,Math.min(60,(H-M-140-yy)/Math.max(1,chaps.reduce((n,c)=>n+c.subs.length+2,0))));
-  for(const ch of chaps){x.fillStyle=ch.col;x.fillRect(W-M-10,yy-38,10,48);
-    T(ch.label,W-M-28,yy,`500 46px ${F1}`,'#1d1d1b');T(`${ch.n} בקבוקים · עמ׳ ${ch.page+1}`,M,yy,`400 26px ${F2}`,'#77756f','left');yy+=lh*1.15;
-    for(const sb of ch.subs){T(`${dn(sb.d)}`,W-M-28,yy,`600 30px ${F2}`,'#1d1d1b');x.font=`600 30px ${F2}`;const w1=x.measureText(dn(sb.d)).width;
-      let desc=dd(sb.d);x.font=`400 24px ${F2}`;const room=W-2*M-28-w1-280;while(x.measureText(desc).width>room&&desc.length>4)desc=desc.slice(0,-2);if(desc!==dd(sb.d))desc+='…';
-      T(desc,W-M-28-w1-24,yy,`400 24px ${F2}`,'#8a877f');T(`${sb.its.length} · עמ׳ ${sb.page+1}`,M,yy,`400 26px ${FM}`,'#77756f','left');yy+=lh;}
-    yy+=lh*.5;}
-  T(`נספח טכני: מפרט לכל בקבוק לפי המספר שלו · עמ׳ ${plan.length+2}`,W-M,yy+lh*.4,`600 28px ${F2}`,'#1d1d1b');
+  /* עמודים ראשונים: הכותרת וכל הציורים שבשימוש, שלמים, לפי סדר ההופעה בקטלוג */
+  const pics=[],seen=new Map();
+  for(const pp of plan)for(const cl of pp.cells){const p=cl.it.p,srcs=[p.painting,...((p.division==='triptych'&&p.tri)||[]).filter(Boolean)];
+    for(const d of srcs){if(!d)continue;const key=d.length+':'+d.slice(-64);if(seen.has(key)){const o=seen.get(key);if(!o.nos.includes(cl.no))o.nos.push(cl.no);continue;}
+      /* אותו ציור ברזולוציה אחרת: משווים טביעה קטנה של התמונה */
+      let fp=null;try{const im=await loadImg(d),c=document.createElement('canvas');c.width=c.height=12;const cx2=c.getContext('2d');cx2.drawImage(im,0,0,12,12);fp=[...cx2.getImageData(0,0,12,12).data].filter((_,i)=>i%4!==3);fp.ar=im.width/im.height;}catch(e){}
+      const same=fp&&pics.find(o=>o.fp&&Math.abs(o.fp.ar-fp.ar)<.03&&o.fp.reduce((m,v,i)=>m+Math.abs(v-fp[i]),0)/fp.length<10);
+      if(same){if(!same.nos.includes(cl.no))same.nos.push(cl.no);seen.set(key,same);continue;}
+      const o={d,nos:[cl.no],fp};seen.set(key,o);pics.push(o);}}
+  canvas();let yy=M+62;T('יין ואמנות ישראלית',W-M,yy,`500 72px ${F1}`,'#1d1d1b');yy+=40;x.fillStyle='#d6d4cf';x.fillRect(M,yy,W-2*M,2);yy+=60;
+  T('ציורים',W-M,yy+40,`600 40px ${F2}`,'#1d1d1b');yy+=80;
+  const PC=3,PW=(W-2*M-GAP*(PC-1))/PC;
+  for(let i=0;i<pics.length;i+=PC){const row=pics.slice(i,i+PC),ims=[];for(const o of row){try{ims.push(await loadImg(o.d));}catch(e){ims.push(null);}}
+    const hs=ims.map(im=>im?Math.min(PW*1.5,PW*im.height/im.width):PW),rh=Math.max(...hs);
+    if(yy+rh+60>H-M){await flush();canvas();yy=M+RUN;}
+    row.forEach((o,j)=>{const im=ims[j],cx=W-M-j*(PW+GAP)-PW;if(!im)return;const k=Math.min(PW/im.width,rh/im.height),iw=im.width*k,ih=im.height*k,ix=cx+(PW-iw)/2,iy=yy+(rh-ih);
+      x.drawImage(im,ix,iy,iw,ih);o.at=[ix,iy,iw,ih];
+      x.direction='ltr';T(o.nos.join(', '),cx+PW,yy+rh+36,`500 22px ${FM}`,'#8a877f','right');x.direction='rtl';});
+    for(const[j,o]of row.entries()){if(ims[j]&&o.at){const hi=await hiJpeg(ims[j]);if(hi)imgs.push({jpg:hi.jpg,w:hi.w,h:hi.h,cell:o.at,at:o.at});}}
+    yy+=rh+70;}
   await flush();
   let done=0;const total=chaps.reduce((n,c)=>n+c.n,0);
   for(const pgp of plan){canvas();
     /* שורת מיקום בראש העמוד */
     x.fillStyle=pgp.ch.col;x.fillRect(W-M-8,M-12,8,36);T(pgp.ch.label+(pgp.sub?'  ·  '+dn(pgp.sub.d):''),W-M-22,M+16,`500 28px ${F2}`,'#55534e');x.fillStyle='#e4e2dd';x.fillRect(M,M+40,W-2*M,2);
-    for(const h of pgp.heads){if(h.t==='ch'){x.fillStyle=h.ch.col;x.fillRect(W-M-14,h.y+20,14,96);T(h.ch.label,W-M-38,h.y+92,`500 84px ${F1}`,'#1d1d1b');T(`${h.ch.n} בקבוקים`,M,h.y+92,`400 30px ${F2}`,'#77756f','left');}
-      else{T(dn(h.sb.d),W-M,h.y+52,`600 40px ${F2}`,'#1d1d1b');x.font=`600 40px ${F2}`;const w1=x.measureText(dn(h.sb.d)).width;T('  '+dd(h.sb.d).split('.')[0],W-M-w1-12,h.y+52,`400 26px ${F2}`,'#8a877f');
-        T(`${h.sb.its.length} בקבוקים`,M,h.y+52,`400 26px ${F2}`,'#a3a19b','left');x.fillStyle='#ecebe7';x.fillRect(M,h.y+80,W-2*M,2);}}
+    for(const h of pgp.heads){if(h.t==='ch'){x.fillStyle=h.ch.col;x.fillRect(W-M-14,h.y+20,14,96);T(h.ch.label,W-M-38,h.y+92,`500 84px ${F1}`,'#1d1d1b');}
+      else{T(dn(h.sb.d),W-M,h.y+52,`600 40px ${F2}`,'#1d1d1b');x.fillStyle='#ecebe7';x.fillRect(M,h.y+80,W-2*M,2);}}
     for(const cl of pgp.cells){const{it,cx,y:cy}=cl,p=it.p;
       const full=await gFull(it.id);let img;try{img=await loadImg(full||('data:image/png;base64,'+await svgToPng(sceneSvg(p),900,1140)));}catch(e){img=null;}
       x.save();x.beginPath();x.rect(cx,cy,CW,IH);x.clip();x.fillStyle='#efeeeb';x.fillRect(cx,cy,CW,IH);
@@ -1697,11 +1704,11 @@ async function buildCatalog(){
     await flush();}
   /* נספח טכני: לפי מספר, רק מפרט */
   const rows=plan.flatMap(pp=>pp.cells),sh=v=>String(v||'').split(',')[0].split(' (')[0];
-  const cols=[['#',70],['יין',110],['בקבוק',170],['זכוכית',170],['סגירה',180],['צבע פקק',140],['תווית',180],['מ״מ',150],['נייר',190],['בציר · %',210]];
+  const cols=[['#',70],['יין',110],['בקבוק',170],['זכוכית',170],['סגירה',180],['צבע פקק',140],['תווית',180],['תווית מ״מ',150],['נייר',190],['בציר · %',210]];
   const tot=cols.reduce((n,c)=>n+c[1],0),kx=(W-2*M)/tot,RHT=46;let ri=0;
   while(ri<rows.length){canvas();let ty=M+20;
-    if(ri===0){T('נספח טכני',W-M,ty+50,`500 60px ${F1}`,'#1d1d1b');ty+=90;T('המספר הוא המספר שעל הצילום בקטלוג. מידות התווית: רוחב × גובה.',W-M,ty+10,`400 24px ${F2}`,'#77756f');ty+=50;}
-    else{T('נספח טכני · המשך',W-M,ty+30,`500 30px ${F2}`,'#55534e');ty+=60;}
+    if(ri===0){T('נספח טכני',W-M,ty+50,`500 60px ${F1}`,'#1d1d1b');ty+=100;}
+    else{T('נספח טכני',W-M,ty+30,`500 30px ${F2}`,'#55534e');ty+=60;}
     const head=()=>{let xx=W-M;x.fillStyle='#1d1d1b';x.fillRect(M,ty,W-2*M,RHT);for(const[c,w]of cols){T(c,xx-10,ty+31,`600 22px ${F2}`,'#fff');xx-=w*kx;}ty+=RHT;};head();
     while(ri<rows.length&&ty+RHT<H-M-40){const p=rows[ri].it.p,v=[String(rows[ri].no),sh(nm('wine',p.wine)),sh(nm('bottle',p.bottle)),sh(nm('glass',p.glass)),sh(nm('closure',p.closure)),p.closure==='cork'&&!p.capsule?'—':sh(nm('capsule',p.capsule)),sh(nm('cut',p.cut)),`${p.w}×${p.h}`,sh(nm('paper',p.paper))+((p.enh||[]).length?' +'+p.enh.length:''),`${p.vintage||''} · ${p.abv||''}%`];
       if(ri%2){x.fillStyle='#f5f4f1';x.fillRect(M,ty,W-2*M,RHT);}let xx=W-M;
