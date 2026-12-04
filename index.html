@@ -417,6 +417,8 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);bord
 .item .mini .io button{min-height:30px;padding:0 8px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font-size:12px;text-decoration:none;width:auto}
 .item .mini .io button[aria-pressed="false"]{background:transparent;color:#8a8378;border-color:#c9c2b5;text-decoration:line-through}
 .iobar{flex-wrap:wrap;gap:6px}.iobar b{flex-basis:100%}.iobar .btn{min-height:36px;font-size:13px;padding:0 10px}
+.pdfrow .btn{display:inline-flex;align-items:center;gap:8px;min-height:42px}.pdfrow .btn svg{width:18px;height:18px;flex:none}
+.pdfrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}.pdfrow>.btn{min-width:150px}.pdfrow .pdfbtns{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .tslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tslot{display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:12px;border:1.5px solid var(--line,#d9d3c7);background:transparent;font:inherit;cursor:pointer;color:inherit;min-width:0}
 .tslot.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}.tslot[disabled]{cursor:default;opacity:.9}
@@ -632,7 +634,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=78,APPDATE='03.12.2026';
+const APPVER=79,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1473,9 +1475,9 @@ function vGallery(){
   const list=[...S.items].filter(it=>gcat(it.p)===cur&&isIn(it)).sort((a,b)=>(a.c||0)-(b.c||0)),hid=0,nIn=S.items.filter(isIn).length;
   const miss=S.items.filter(it=>!S.thumbs[it.id]).length,have=S.items.length-miss;
   return`<h2>גלריית העיצובים</h2><p class="lead">כל תווית נשמרת כאן לפי סוג היין. נגיעה בבקבוק פותחת אותו בגדול.${S.items.length?` <span class="num">${have}</span> מתוך <span class="num">${S.items.length}</span> כבר צולמו.`:''}</p>${S.gmsg&&!S.pdfBusy?`<p class="note" role="status">${esc(S.gmsg)}</p>`:''}
-  ${S.items.length?`<div class="gpdf"><button class="btn alt sm" data-action="gpdf" id="gpdf" ${S.pdfBusy?'disabled':''}>${ICO.dl}<span>${S.pdfBusy?'מכינים את הקטלוג…':`להפיק קטלוג PDF של הגלריה (${nIn} בקבוקים)`}</span></button>
-    ${S.pdfBusy?`<p class="gpdf-msg minor">${esc(S.gmsg||'')}</p>`:''}
-    ${S.pdf&&!S.pdfBusy?`<div class="pdfcard"><div><b>הקטלוג מוכן</b><small>${esc(S.pdf.name)} · ${(S.pdf.size/1048576).toFixed(1)}MB · הקובץ ירד למכשיר</small></div><div class="pdfbtns"><button class="btn sm" data-action="pdfopen">לפתוח</button><button class="btn alt sm" data-action="pdfsave">להוריד שוב</button><button class="btn alt sm" data-action="pdfshare">לשתף</button></div></div>`:''}</div>`:''}
+  ${nIn?`<div class="gpdf"><p class="minor" style="margin:0 0 6px">שלושה קבצים נפרדים, מ־${nIn} הבקבוקים שבגלריה:</p>${PARTS.map(([k,l])=>{const f=(S.pdfs||{})[k],busy=S.pdfBusy===k;
+    return`<div class="pdfrow"><button class="btn alt sm" data-action="gpdf" data-v="${k}" ${S.pdfBusy?'disabled':''}>${ICO.dl}<span>${busy?'מכינים…':l}</span></button>${busy?`<span class="gpdf-msg minor">${esc(S.gmsg||'')}</span>`:''}
+    ${f&&!busy?`<span class="pdfbtns"><button class="btn sm" data-action="pdfopen" data-v="${k}">לפתוח</button><button class="btn alt sm" data-action="pdfsave" data-v="${k}">להוריד</button><button class="btn alt sm" data-action="pdfshare" data-v="${k}">לשתף</button><small class="minor">${(f.size/1048576).toFixed(1)}MB</small></span>`:''}</div>`;}).join('')}</div>`:''}
   <div class="tabs ctabs" role="tablist" aria-label="סוג היין">${cats.map(c=>`<button role="tab" aria-selected="${c[0]===cur}" data-action="gtab" data-v="${c[0]}">${c[1]} <span class="num gcount">${S.items.filter(it=>gcat(it.p)===c[0]&&isIn(it)).length}</span></button>`).join('')}</div>
   <div class="row" style="align-items:center;gap:8px;margin:8px 0 2px"><p class="minor" style="margin:0;flex:1">כאן מופיעים הפרויקטים שסימנת ב־✓ ברשימת הפרויקטים. מכניסים ומוציאים רק משם.</p><span class="scols" role="group" aria-label="כמה בשורה">${[1,2,3].map(n=>`<button data-action="selcols" data-v="${n}" aria-pressed="${selCols()===n}" aria-label="${n} בשורה">${'<i></i>'.repeat(n)}</button>`).join('')}</span></div>
   ${list.length?`<div class="ggrid" style="grid-template-columns:repeat(${selCols()},minmax(0,1fr));gap:${selCols()===1?14:10}px">${list.map(it=>`<div class="gcell" role="button" tabindex="0" data-action="gopen" data-id="${it.id}" aria-label="לפתוח את ${esc(it.p.title||it.p.name)}, ${esc(it.p.winery)}">${S.thumbs[it.id]?`<img src="${S.thumbs[it.id]}" data-full="${it.id}" alt="">`:`<span class="gmock">${scene(it.p,8,'g'+it.id)}</span><i class="gtag">הדמיה</i>`}<span class="gcode num">${esc(it.p.code||'')}</span><span class="gcap"><b>${esc(it.p.title||it.p.name)}</b><small>${it.p.title?esc(it.p.name)+' · ':''}${esc(it.p.winery)}</small></span>${it.p.painting?`<button class="gzoom" data-action="gzoom" data-id="${it.id}" aria-label="להציג את הציור המקורי">${ICO.zoom}</button>`:''}</div>`).join('')}</div>`
@@ -1638,7 +1640,7 @@ function wrapLines(x,text,maxW){const words=String(text).split(' '),out=[];let l
 /* קטלוג: עמוד ראשון עם מפה, ואז פרק לכל סוג יין, ובתוכו קבוצה לכל סגנון תווית. בראש כל עמוד כתוב איפה נמצאים. */
 const DIVORD=['gallery','framed','hommage','horizon','triptych','loupe','darkband','painted','top','full','window','medallion','side','minimal'];
 const DIVN={gallery:'גלריה',framed:'ממוסגר',hommage:'הקדשה בכתב יד',horizon:'פס אופק',triptych:'טריפטיך',loupe:'פרט מוגדל',darkband:'רקע כהה',painted:'ציור עוטף',top:'ציור למעלה',full:'ציור מלא',window:'חלון',medallion:'מדליון',side:'ציור בצד',minimal:'מינימלי'};
-async function buildCatalog(){
+async function buildCatalog(part){part=part||'all';const P=k=>part==='all'||part===k;
   const W=1654,H=2339,M=110,GAP=44,COLS=3,CW=(W-2*M-GAP*(COLS-1))/COLS,IH=Math.round(CW*1.25),MH=0,RH=IH+MH+GAP,RUN=70,CHH=170,SBH=120;
   const F1='"Frank Ruhl Libre","Noto Serif Hebrew",serif',F2='"IBM Plex Sans Hebrew","Noto Sans Hebrew",Arial,sans-serif',FM='"IBM Plex Mono",monospace';
   try{await Promise.all([`500 40px ${F1}`,`900 40px ${F1}`,`400 30px ${F2}`,`600 30px ${F2}`,`500 30px ${FM}`].map(f=>document.fonts.load(f)));}catch(e){}
@@ -1650,7 +1652,7 @@ async function buildCatalog(){
       .map(d=>({d,its:its.filter(it=>it.p.division===d).sort((a,b)=>String(a.p.code).localeCompare(String(b.p.code),'en',{numeric:true}))}));
     chaps.push({c,label,col,n:its.length,subs});}
   const plan=[];let pg,y,colN,NO=0;
-  const np=(ch,sub)=>{pg={ch,sub,heads:[],cells:[]};plan.push(pg);y=M+RUN;colN=0;};
+  const np=(ch,sub)=>{pg={ch,sub,heads:[],cells:[]};plan.push(pg);y=M+RUN+(part==='photos'&&plan.length===1?110:0);colN=0;};
   for(const ch of chaps){np(ch,null);ch.page=plan.length;pg.heads.push({t:'ch',ch,y});y+=CHH;
     for(const sb of ch.subs){if(y+SBH+IH+MH>H-M)np(ch,sb);sb.page=plan.length;if(!pg.sub)pg.sub=sb;pg.heads.push({t:'sb',sb,y});y+=SBH;colN=0;
       for(const it of sb.its){if(colN===COLS){colN=0;y+=RH;}if(y+IH+MH>H-M){np(ch,sb);colN=0;}
@@ -1663,7 +1665,7 @@ async function buildCatalog(){
   const flush=async()=>{const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));pages.push({jpg:new Uint8Array(await b.arrayBuffer()),w:cv.width,h:cv.height,imgs,W,H});};
   const T=(t,xx,yy,font,fill,al)=>{x.font=font;x.fillStyle=fill;x.textAlign=al||'right';x.fillText(t,xx,yy);};
   /* עמודים ראשונים: הכותרת וכל הציורים שבשימוש, שלמים, לפי סדר ההופעה בקטלוג */
-  const pics=[],seen=new Map();
+  if(P('pics')){const pics=[],seen=new Map();
   for(const pp of plan)for(const cl of pp.cells){const p=cl.it.p,srcs=[p.painting,...((p.division==='triptych'&&p.tri)||[]).filter(Boolean)];
     for(const d of srcs){if(!d)continue;const key=d.length+':'+d.slice(-64);if(seen.has(key)){const o=seen.get(key);if(!o.nos.includes(cl.no))o.nos.push(cl.no);continue;}
       /* אותו ציור ברזולוציה אחרת: משווים טביעה קטנה של התמונה */
@@ -1682,11 +1684,11 @@ async function buildCatalog(){
       x.direction='ltr';T(o.nos.join(', '),cx+PW,yy+rh+36,`500 22px ${FM}`,'#8a877f','right');x.direction='rtl';});
     for(const[j,o]of row.entries()){if(ims[j]&&o.at){const hi=await hiJpeg(ims[j]);if(hi)imgs.push({jpg:hi.jpg,w:hi.w,h:hi.h,cell:o.at,at:o.at});}}
     yy+=rh+70;}
-  await flush();
+  await flush();}
   let done=0;const total=chaps.reduce((n,c)=>n+c.n,0);
-  for(const pgp of plan){canvas();
+  if(P('photos'))for(const[pi,pgp]of plan.entries()){canvas();if(part==='photos'&&pi===0){T('יין ואמנות ישראלית',W-M,M+62,`500 72px ${F1}`,'#1d1d1b');x.fillStyle='#d6d4cf';x.fillRect(M,M+102,W-2*M,2);}
     /* שורת מיקום בראש העמוד */
-    x.fillStyle=pgp.ch.col;x.fillRect(W-M-8,M-12,8,36);T(pgp.ch.label+(pgp.sub?'  ·  '+dn(pgp.sub.d):''),W-M-22,M+16,`500 28px ${F2}`,'#55534e');x.fillStyle='#e4e2dd';x.fillRect(M,M+40,W-2*M,2);
+    if(!(part==='photos'&&pi===0)){x.fillStyle=pgp.ch.col;x.fillRect(W-M-8,M-12,8,36);T(pgp.ch.label+(pgp.sub?'  ·  '+dn(pgp.sub.d):''),W-M-22,M+16,`500 28px ${F2}`,'#55534e');x.fillStyle='#e4e2dd';x.fillRect(M,M+40,W-2*M,2);}
     for(const h of pgp.heads){if(h.t==='ch'){x.fillStyle=h.ch.col;x.fillRect(W-M-14,h.y+20,14,96);T(h.ch.label,W-M-38,h.y+92,`500 84px ${F1}`,'#1d1d1b');}
       else{T(dn(h.sb.d),W-M,h.y+52,`600 40px ${F2}`,'#1d1d1b');x.fillStyle='#ecebe7';x.fillRect(M,h.y+80,W-2*M,2);}}
     for(const cl of pgp.cells){const{it,cx,y:cy}=cl,p=it.p;
@@ -1703,11 +1705,11 @@ async function buildCatalog(){
       done++;S.gmsg=`מכינים את הקטלוג… ${done} מתוך ${total}`;const g=document.querySelector('.gpdf-msg');if(g)g.textContent=S.gmsg;}
     await flush();}
   /* נספח טכני: לפי מספר, רק מפרט */
-  const rows=plan.flatMap(pp=>pp.cells),sh=v=>String(v||'').split(',')[0].split(' (')[0];
+  if(P('tech')){const rows=plan.flatMap(pp=>pp.cells),sh=v=>String(v||'').split(',')[0].split(' (')[0];
   const cols=[['#',70],['יין',110],['בקבוק',170],['זכוכית',170],['סגירה',180],['צבע פקק',140],['תווית',180],['תווית מ״מ',150],['נייר',190],['בציר · %',210]];
   const tot=cols.reduce((n,c)=>n+c[1],0),kx=(W-2*M)/tot,RHT=46;let ri=0;
   while(ri<rows.length){canvas();let ty=M+20;
-    if(ri===0){T('נספח טכני',W-M,ty+50,`500 60px ${F1}`,'#1d1d1b');ty+=100;}
+    if(ri===0){if(part==='tech'){T('יין ואמנות ישראלית',W-M,ty+50,`500 64px ${F1}`,'#1d1d1b');ty+=90;}T('נספח טכני',W-M,ty+50,`500 ${part==='tech'?44:60}px ${F1}`,'#1d1d1b');ty+=100;}
     else{T('נספח טכני',W-M,ty+30,`500 30px ${F2}`,'#55534e');ty+=60;}
     const head=()=>{let xx=W-M;x.fillStyle='#1d1d1b';x.fillRect(M,ty,W-2*M,RHT);for(const[c,w]of cols){T(c,xx-10,ty+31,`600 22px ${F2}`,'#fff');xx-=w*kx;}ty+=RHT;};head();
     while(ri<rows.length&&ty+RHT<H-M-40){const p=rows[ri].it.p,v=[String(rows[ri].no),sh(nm('wine',p.wine)),sh(nm('bottle',p.bottle)),sh(nm('glass',p.glass)),sh(nm('closure',p.closure)),p.closure==='cork'&&!p.capsule?'—':sh(nm('capsule',p.capsule)),sh(nm('cut',p.cut)),`${p.w}×${p.h}`,sh(nm('paper',p.paper))+((p.enh||[]).length?' +'+p.enh.length:''),`${p.vintage||''} · ${p.abv||''}%`];
@@ -1715,20 +1717,21 @@ async function buildCatalog(){
       v.forEach((t,i)=>{const w=cols[i][1]*kx-16;x.font=`${i?400:600} 22px ${i===0||i===7||i===9?FM:F2}`;let tt=t;while(x.measureText(tt).width>w&&tt.length>2)tt=tt.slice(0,-1);if(tt!==t)tt+='…';
         x.direction=(i===0||i===7||i===9)?'ltr':'rtl';T(tt,i===0||i===7||i===9?xx-w:xx-10,ty+31,x.font,'#2a2825',i===0||i===7||i===9?'left':'right');x.direction='rtl';xx-=cols[i][1]*kx;});
       ty+=RHT;ri++;}
-    x.strokeStyle='#dcdad5';x.lineWidth=1;x.strokeRect(M,M,0,0);await flush();}
+    x.strokeStyle='#dcdad5';x.lineWidth=1;x.strokeRect(M,M,0,0);await flush();}}
   return pdfBytes(pages);
 }
-async function catalogPdf(){
-  if(S.pdfBusy)return;S.pdfBusy=true;S.pdf=null;S.gmsg='מכינים את הקטלוג…';render(true);
-  try{const blob=await buildCatalog();const name=`${((S.items[0]&&S.items[0].p.name)||'catalog').replace(/\s+/g,'-')}-קטלוג-${new Date().toISOString().slice(0,10)}.pdf`;
-    if(S.pdf&&S.pdf.url)URL.revokeObjectURL(S.pdf.url);
-    S.pdf={blob,name,url:URL.createObjectURL(blob),size:blob.size};S.gmsg='';pdfSave();}
-  catch(e){S.gmsg='לא הצלחנו להכין את הקטלוג. כדאי לנסות שוב.';}
+const PARTS=[['pics','ציורים','ציורים'],['photos','קטלוג צילומים','קטלוג'],['tech','נספח טכני','נספח-טכני']];
+async function catalogPdf(part){
+  if(S.pdfBusy)return;S.pdfBusy=part;S.pdfs=S.pdfs||{};S.gmsg='מכינים…';render(true);
+  try{const blob=await buildCatalog(part),fn=PARTS.find(x=>x[0]===part)[2],name=`יין-ואמנות-ישראלית-${fn}-${new Date().toISOString().slice(0,10)}.pdf`;
+    const old=S.pdfs[part];if(old&&old.url)URL.revokeObjectURL(old.url);
+    S.pdfs[part]={blob,name,url:URL.createObjectURL(blob),size:blob.size};S.gmsg='';pdfSave(part);}
+  catch(e){S.gmsg='לא הצלחנו להכין את הקובץ. כדאי לנסות שוב.';}
   S.pdfBusy=false;render(true);}
-function pdfSave(){if(!S.pdf)return;if(S.caps&&S.caps.downloads){dl(S.pdf.name,S.pdf.blob);return;}const a=document.createElement('a');a.href=S.pdf.url;a.download=S.pdf.name;document.body.appendChild(a);a.click();a.remove();}
-function pdfOpen(){if(!S.pdf)return;const w=window.open(S.pdf.url,'_blank');if(!w)location.href=S.pdf.url;}
-async function pdfShare(){if(!S.pdf)return;const f=new File([S.pdf.blob],S.pdf.name,{type:'application/pdf'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:S.pdf.name});}catch(e){}}else pdfSave();}
+function pdfSave(part){const f=(S.pdfs||{})[part];if(!f)return;if(S.caps&&S.caps.downloads){dl(f.name,f.blob);return;}const a=document.createElement('a');a.href=f.url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();}
+function pdfOpen(part){const f=(S.pdfs||{})[part];if(!f)return;const w=window.open(f.url,'_blank');if(!w)location.href=f.url;}
+async function pdfShare(part){const f0=(S.pdfs||{})[part];if(!f0)return;const f=new File([f0.blob],f0.name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:f0.name});}catch(e){}}else pdfSave(part);}
 
 
 /* press-and-hold: show the original painting */
@@ -1981,7 +1984,7 @@ const ACT={
   variants:()=>makeVariants(),artsamples:()=>makeArtSamples(),nofset:()=>makeNofSet(),varshoot:e=>{if(e.dataset.go){S.varAsk=false;gShootAll(S.varIds);}else{S.varAsk=!S.varAsk;render(true);}},
   newver:()=>{syncProject();S.hist=[];S.hsel=0;const now=Date.now(),p=clone(S.p);p.id='w'+now.toString(36);p.c=now;p.code=nextCode(p.wine);p.num=nextNum();p.title=BNAME(p.num);S.items.push({id:p.id,n:S.items.reduce((m,x)=>Math.max(m,x.n||0),0)+1,c:now,t:now,step:S.step,p:clone(p)});S.p=p;persist();render();say('נשמרה גרסה חדשה בפרויקטים, והיא הפתוחה עכשיו.');},
   realshot:()=>realShot(),engine:()=>openEngine(),clearphoto:()=>{S.photo='';render();},pv:e=>{S.pv=e.dataset.v;render(true);},
-  gpdf:()=>catalogPdf(),pdfopen:()=>pdfOpen(),pdfsave:()=>pdfSave(),pdfshare:()=>pdfShare(),gtab:e=>{S.gtab=e.dataset.v;S.gmsg='';render(true);},gopen:e=>{const id=e.dataset.id;if(S.thumbs[id])pzOpen(id);else gOpen(id);},gzoom:(e,ev)=>{ev&&ev.stopPropagation();zoomOpen(e.dataset.id);},gclose:()=>{S.lb='';$('layer').innerHTML='';},
+  gpdf:e=>catalogPdf(e.dataset.v),pdfopen:e=>pdfOpen(e.dataset.v),pdfsave:e=>pdfSave(e.dataset.v),pdfshare:e=>pdfShare(e.dataset.v),gtab:e=>{S.gtab=e.dataset.v;S.gmsg='';render(true);},gopen:e=>{const id=e.dataset.id;if(S.thumbs[id])pzOpen(id);else gOpen(id);},gzoom:(e,ev)=>{ev&&ev.stopPropagation();zoomOpen(e.dataset.id);},gclose:()=>{S.lb='';$('layer').innerHTML='';},
   gsel:(e,ev)=>{if(ev)ev.stopPropagation();const it=S.items.find(x=>x.id===e.dataset.id);if(!it)return;const v=isIn(it);delete it.hideG;delete it.hideR;if(v)it.out=true;else delete it.out;persist();render(true);},selclear:()=>{selIds().clear();saveSel();if(S.view==='sel')nav('gallery');else render(true);},selgo:()=>nav('sel'),allin:()=>{S.items.forEach(it=>{delete it.out;delete it.hideG;delete it.hideR;});persist();render(true);},allout:()=>{S.items.forEach(it=>{it.out=true;});persist();render(true);},iotog:(e,ev)=>{if(ev)ev.stopPropagation();const it=S.items.find(x=>x.id===e.dataset.id);if(it)ioSet([it.id],e.dataset.k,!it[e.dataset.k]);},gshowhid:()=>{S.gShowHid=!S.gShowHid;render(true);},
   selio:()=>{S.selIo=!S.selIo;render(true);},selset:e=>{ioSet([...selIds()],e.dataset.k,e.dataset.v==='1');S.selIo=false;},adjreset:()=>{const p=S.p;if(p.paintOrig&&p.painting===p.adjOut)p.painting=p.paintOrig;p.adj={};p.adjOut='';S.photo='';paintBg(p.painting).then(c=>{p.lbg=c;persist();render(true);});},trislot:e=>{S.triSlot=+e.dataset.v;render(true);},tripick:e=>triPick(e),triclear:()=>{const k=S.triSlot||1;S.p.tri=(S.p.tri||[]).slice();S.p.tri[k]='';S.photo='';persist();render(true);},selcols:e=>{S.selCols=+e.dataset.v;try{localStorage.setItem('wl-selcols',S.selCols);}catch(x){}render(true);},pzopen:e=>pzOpen(e.dataset.id),pzclose:()=>{$('layer').innerHTML='';},pzedit:e=>{$('layer').innerHTML='';ACT.edit({dataset:{id:e.dataset.id}});},
   pzdel:e=>{const b=$('pzdel'),id=e.dataset.id;if(b&&b.classList.contains('ask')){$('layer').innerHTML='';S.delId=id;ACT.del({dataset:{id}});}else if(b){b.classList.add('ask');b.textContent='למחוק באמת?';setTimeout(()=>{if(b.isConnected){b.classList.remove('ask');b.textContent='למחוק';}},4000);}},
