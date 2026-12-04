@@ -549,7 +549,7 @@ const D={
     slim:{l:'בקבוק קינוח צר, חצי ליטר',d:62,panel:150,H:318,neck:.2,sh:.34,base:[52,100],maxW:60}},
   glass:{antique:['ירוק עתיק','#3d4a2a'],dark:['ירוק כהה','#1c2a1e'],emerald:['ירוק בהיר','#5f8a4a'],leaf:['ירוק־צהבהב','#6b6a2c'],amber:['חום ענבר','#5a3a1a'],flint:['שקוף','#c3cfca'],blue:['כחול','#2f4f7a'],black:['שחור','#121212']},
   closure:{capsule:'פקק שעם וקפסולה',wax:'פקק שעם וטבילת שעווה',bare:'פקק שעם חשוף',screw:'פקק הברגה',glass:'פקק זכוכית',sparkling:'פקק פטרייה וכלוב תיל',crown:'פקק כתר'},
-  capsule:{black:['שחור','#18181a'],burgundy:['בורדו','#5b1220'],red:['אדום','#a3161f'],gold:['זהב','#b8943f'],copper:['נחושת','#a8643a'],tin:['כסוף','#b3b7bb'],white:['לבן','#e9e6df'],green:['ירוק','#2f4a35']},
+  capsule:{black:['שחור','#18181a'],burgundy:['בורדו','#5b1220'],red:['אדום','#a3161f'],gold:['זהב','#b8943f'],copper:['נחושת','#a8643a'],tin:['כסוף','#b3b7bb'],white:['לבן','#e9e6df'],green:['ירוק','#2f4a35'],navy:['כחול כהה','#1c2b4f'],blue:['כחול','#2c4f86']},
   cut:{rect:'מלבן עומד',landscape:'מלבן שוכב',rounded:'מלבן מעוגל',square:'ריבוע',oval:'אליפסה',circle:'עיגול',shield:'מגן',arch:'קשת עליונה',gothic:'קשת מחודדת',octagon:'פינות קטומות',cartouche:'פינות קעורות',scallop:'שוליים מסולסלים',hexagon:'משושה',strip:'רצועה גבוהה',band:'פס רחב',full:'גוף מלא',slant:'חיתוך אלכסוני',wave:'קו גלי',torn:'קצה קרוע',diamond:'מעוין'},
   division:{ready:'תווית מוכנה: מעלים קובץ תווית שלם',framed:'ציור ממוסגר עם פספרטו, כמו במוזיאון',triptych:'טריפטיך: הציור מחולק לשלושה לוחות',loupe:'פרט מוגדל בעיגול, על רקע הציור השקוף',horizon:'פס ציור באמצע התווית, מקצה לקצה',gallery:'גלריה: ציור למעלה וחתימת האמן מתחתיו',hommage:'הקדשה בכתב יד מעל הציור',darkband:'שם בזהב על רקע כהה, ציור בתחתית',painted:'ציור שעוטף את כל התווית',top:'ציור למעלה, אותיות למטה',full:'ציור על כל התווית',window:'חלון ממוסגר',medallion:'מדליון עגול',side:'ציור בצד, אותיות לצידו',minimal:'ציור קטן, הרבה נייר'},
   paper:{
@@ -636,7 +636,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=86,APPDATE='04.12.2026';
+const APPVER=87,APPDATE='04.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
