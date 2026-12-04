@@ -614,7 +614,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=58,APPDATE='03.12.2026';
+const APPVER=59,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1509,19 +1509,28 @@ async function stampBlob(blob,p){try{await (document.fonts&&document.fonts.ready
   if(p.code){x.direction='ltr';x.textAlign='left';x.fillStyle='#2a2a28';x.font=`500 ${Math.round(band*.3)}px "IBM Plex Mono",monospace`;x.fillText(p.code,pad,mid);}
   return await new Promise(r=>c.toBlob(b=>r(b||blob),'image/jpeg',.93));}
 /* ── real PDF catalogue: pages drawn on canvas, wrapped in a minimal PDF ── */
-function pdfBytes(pages){/* pages: [{jpg:Uint8Array,w,h}] */
-  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+/* צילום ברזולוציה מלאה (עד 3200 פיקסלים בצד הארוך) כ־JPEG, לשכבה נפרדת בקטלוג */
+async function hiJpeg(img){try{const k=Math.min(1,3200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return{jpg:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height};}catch(e){return null;}}
+function pdfBytes(pages){/* pages: [{jpg,w,h,W,H,imgs:[{jpg,w,h,cell:[x,y,w,h],at:[x,y,w,h]}]}]: רקע העמוד ומעליו כל צילום ברזולוציה המלאה שלו */
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0,next=3;
   const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length;};
   const obj=(n,body)=>{offs[n]=len;push(`${n} 0 obj\n`);body();push(`\nendobj\n`);};
+  const img=(n,j)=>obj(n,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.jpg.length} >>\nstream\n`);push(j.jpg);push('\nendstream');});
   push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-  const N=pages.length,PW=595.28,PH=841.89;
+  const PW=595.28,PH=841.89,ids=pages.map(pg=>{const P=next,C=next+1,I=next+2;next+=3;const ex=(pg.imgs||[]).map(()=>next++);return{P,C,I,ex};});
+  const f2=v=>(+v).toFixed(3);
   obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
-  obj(2,()=>push(`<< /Type /Pages /Count ${N} /Kids [${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] >>`));
-  pages.forEach((pg,i)=>{const P=3+i*3,C=P+1,I=P+2,cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
-    obj(P,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${I} 0 R >> >> /Contents ${C} 0 R >>`));
-    obj(C,()=>{push(`<< /Length ${cs.length} >>\nstream\n`);push(cs);push('\nendstream');});
-    obj(I,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.jpg.length} >>\nstream\n`);push(pg.jpg);push('\nendstream');});});
-  const total=3+N*3,xref=len;
+  obj(2,()=>push(`<< /Type /Pages /Count ${pages.length} /Kids [${ids.map(d=>`${d.P} 0 R`).join(' ')}] >>`));
+  pages.forEach((pg,i)=>{const d=ids[i],k=PW/(pg.W||pg.w);
+    let cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+    (pg.imgs||[]).forEach((m,j)=>{const[cx,cy,cw,ch]=m.cell,[ax,ay,aw,ah]=m.at;
+      cs+=`\nq ${f2(cx*k)} ${f2(PH-(cy+ch)*k)} ${f2(cw*k)} ${f2(ch*k)} re W n ${f2(aw*k)} 0 0 ${f2(ah*k)} ${f2(ax*k)} ${f2(PH-(ay+ah)*k)} cm /Im${j+1} Do Q`;});
+    const xo=['/Im0 '+d.I+' 0 R'].concat(d.ex.map((n,j)=>`/Im${j+1} ${n} 0 R`)).join(' ');
+    obj(d.P,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << ${xo} >> >> /Contents ${d.C} 0 R >>`));
+    obj(d.C,()=>{const b=enc.encode(cs);push(`<< /Length ${b.length} >>\nstream\n`);push(b);push('\nendstream');});
+    img(d.I,pg);(pg.imgs||[]).forEach((m,j)=>img(d.ex[j],m));});
+  const total=next,xref=len;
   let x=`xref\n0 ${total}\n0000000000 65535 f \n`;for(let n=1;n<total;n++)x+=String(offs[n]).padStart(10,'0')+' 00000 n \n';
   push(x+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
   return new Blob(parts,{type:'application/pdf'});
@@ -1534,14 +1543,14 @@ async function buildCatalog(){
   try{await Promise.all([`500 40px ${F1}`,`900 40px ${F1}`,`400 30px ${F2}`,`600 30px ${F2}`,`500 30px ${FM}`].map(f=>document.fonts.load(f)));}catch(e){}
   const cats=[['red','יין אדום'],['white','יין לבן'],['rose','רוזה'],['other','אחרים']];
   const brand=(S.items[0]&&S.items[0].p.name)||'קטלוג',date=new Date().toLocaleDateString('he-IL');
-  const pages=[];let cv,x,y,col,first=true,pageNo=0;
-  const newPage=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,W,H);x.direction='rtl';y=M;col=0;pageNo++;
+  const pages=[],SC=1.5;let cv,x,y,col,first=true,pageNo=0,imgs=[];/* העמוד ב־300dpi, והצילומים עצמם נכנסים לקובץ ברזולוציה המלאה שלהם */
+  const newPage=()=>{cv=document.createElement('canvas');cv.width=Math.round(W*SC);cv.height=Math.round(H*SC);x=cv.getContext('2d');x.scale(SC,SC);imgs=[];x.fillStyle='#ffffff';x.fillRect(0,0,W,H);x.direction='rtl';y=M;col=0;pageNo++;
     if(first){x.fillStyle='#1d1d1b';x.textAlign='right';x.textBaseline='alphabetic';x.font=`500 64px ${F1}`;
       const tl=wrapLines(x,'קטלוג התאמה בין ציורים של אמן אל בקבוק היין על כל גווניו',W-2*M);tl.forEach((t,i)=>x.fillText(t,W-M,y+62+i*84));let hy=y+62+(tl.length-1)*84;
       x.font=`400 34px ${F2}`;x.fillStyle='#77756f';x.fillText('ציורי שמן: ארז אהרון',W-M,hy+64);
       x.fillStyle="#d6d4cf";x.fillRect(M,hy+100,W-2*M,2);y=hy+140;first=false;}
     x.direction='rtl';x.textAlign='center';x.fillStyle='#a3a19b';x.font=`400 24px ${F2}`;x.fillText(String(pageNo),W/2,H-50);};
-  const flush=async()=>{const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));pages.push({jpg:new Uint8Array(await b.arrayBuffer()),w:W,h:H});};
+  const flush=async()=>{const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));pages.push({jpg:new Uint8Array(await b.arrayBuffer()),w:cv.width,h:cv.height,imgs,W,H});};
   let done=0;
   for(const[c,label]of cats){const list=S.items.filter(it=>gcat(it.p)===c).sort((a,b)=>String(a.p.code).localeCompare(String(b.p.code),'en',{numeric:true}));if(!list.length)continue;
     if(cv)await flush();newPage();
@@ -1552,7 +1561,8 @@ async function buildCatalog(){
       const cx=W-M-col*(CW+GAP)-CW;/* RTL: first cell on the right */
       const full=await gFull(it.id);let img;try{img=await loadImg(full||('data:image/png;base64,'+await svgToPng(sceneSvg(p),900,1140)));}catch(e){img=null;}
       x.save();x.beginPath();x.rect(cx,y,CW,IH);x.clip();x.fillStyle='#efeeeb';x.fillRect(cx,y,CW,IH);
-      if(img){const k=Math.max(CW/img.width,IH/img.height),iw=img.width*k,ih=img.height*k;x.drawImage(img,cx+(CW-iw)/2,y+(IH-ih)/2,iw,ih);}
+      if(img){const k=Math.max(CW/img.width,IH/img.height),iw=img.width*k,ih=img.height*k;x.drawImage(img,cx+(CW-iw)/2,y+(IH-ih)/2,iw,ih);
+        if(full){const hi=await hiJpeg(img);if(hi)imgs.push({jpg:hi.jpg,w:hi.w,h:hi.h,cell:[cx,y,CW,IH],at:[cx+(CW-iw)/2,y+(IH-ih)/2,iw,ih]});}}
       x.restore();x.strokeStyle='#dcdad5';x.lineWidth=2;x.strokeRect(cx,y,CW,IH+MH);
       const R=cx+CW-22,L=cx+22;let ty=y+IH+56;
       x.direction='rtl';x.textAlign='right';x.fillStyle='#1d1d1b';x.font=`600 40px ${F1}`;x.fillText(p.title||p.name,R,ty);
