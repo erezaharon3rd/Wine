@@ -636,7 +636,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=84,APPDATE='04.12.2026';
+const APPVER=85,APPDATE='04.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1668,7 +1668,6 @@ async function buildCatalog(part){part=part||'all';const P=k=>part==='all'||part
   const np=(ch,sub)=>{pg={ch,sub,heads:[],cells:[]};plan.push(pg);y=M+RUN+(part==='photos'&&plan.length===1?170:0);colN=0;};
   /* מובחרים: ראשונים, שניים בשורה, כפול גודל */
   if(FEAT.length){const F={c:'star',label:'מובחרים',col:'#b08d3c',n:FEAT.length,subs:[]},C2=(W-2*M-GAP)/2,I2=Math.round(C2*1.25);np(F,null);F.page=1;
-    if(!CLEAN){pg.heads.push({t:'ch',ch:F,y});y+=CHH;}
     FEAT.forEach((it,i)=>{const c=i%2;if(i&&!c)y+=I2+GAP;if(y+I2>H-M){np(F,null);}pg.cells.push({it,cx:W-M-c*(C2+GAP)-C2,y,no:++NO,w:C2,h:I2});});
     y+=I2+GAP;colN=0;chaps.unshift(F);}
   for(const ch of chaps){if(ch.c==='star')continue;if(CLEAN&&plan.length){if(colN){colN=0;y+=RH;}}else np(ch,null);ch.page=plan.length;pg.heads.push({t:'ch',ch,y});y+=CHH;
@@ -1706,7 +1705,7 @@ async function buildCatalog(part){part=part||'all';const P=k=>part==='all'||part
   let done=0;const total=chaps.reduce((n,c)=>n+c.n,0);
   if(P('photos'))for(const[pi,pgp]of plan.entries()){canvas();if(part==='photos'&&pi===0){T('יין ואמנות ישראלית',W-M,M+62,`500 72px ${F1}`,'#1d1d1b');x.fillStyle='#d6d4cf';x.fillRect(M,M+102,W-2*M,2);}
     /* שורת מיקום בראש העמוד */
-    if(!CLEAN){x.fillStyle=pgp.ch.col;x.fillRect(W-M-8,M-12,8,36);T(pgp.ch.label+(pgp.sub?'  ·  '+dn(pgp.sub.d):''),W-M-22,M+16,`500 28px ${F2}`,'#55534e');x.fillStyle='#e4e2dd';x.fillRect(M,M+40,W-2*M,2);}
+    if(!CLEAN&&pgp.ch.c!=='star'){x.fillStyle=pgp.ch.col;x.fillRect(W-M-8,M-12,8,36);T(pgp.ch.label+(pgp.sub?'  ·  '+dn(pgp.sub.d):''),W-M-22,M+16,`500 28px ${F2}`,'#55534e');x.fillStyle='#e4e2dd';x.fillRect(M,M+40,W-2*M,2);}
     for(const h of pgp.heads){if(CLEAN)continue;if(h.t==='ch'){x.fillStyle=h.ch.col;x.fillRect(W-M-14,h.y+20,14,96);T(h.ch.label,W-M-38,h.y+92,`500 84px ${F1}`,'#1d1d1b');}
       else{T(dn(h.sb.d),W-M,h.y+52,`600 40px ${F2}`,'#1d1d1b');x.fillStyle='#ecebe7';x.fillRect(M,h.y+80,W-2*M,2);}}
     for(const cl of pgp.cells){const{it,cx,y:cy}=cl,p=it.p,CW=cl.w||CW0,IH=cl.h||IH0;
