@@ -405,6 +405,12 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);bord
 .selbar{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;display:flex;gap:8px;align-items:center;background:var(--ink);color:#fff;border-radius:14px;padding:8px 10px 8px 8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .selbar b{flex:1;font-size:14.5px;padding-inline-start:6px}.selbar .btn{background:#fff;color:var(--ink);border-color:#fff;min-height:40px}.selbar .link{color:#fff;font-size:13.5px}
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.tslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tslot{display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:12px;border:1.5px solid var(--line,#d9d3c7);background:transparent;font:inherit;cursor:pointer;color:inherit;min-width:0}
+.tslot.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}.tslot[disabled]{cursor:default;opacity:.9}
+.tslot .tim{display:grid;place-items:center;aspect-ratio:1/2;border-radius:8px;overflow:hidden;background:#e7e1d3}.tslot .tim img{width:100%;height:100%;object-fit:cover}.tslot .tim i{font-style:normal;font-size:12px;color:#7a7368}
+.tslot small{font-size:12px;text-align:center}
+.tpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.tpick button{padding:0;border:0;border-radius:8px;overflow:hidden;aspect-ratio:1;cursor:pointer;background:#e7e1d3}.tpick img{width:100%;height:100%;object-fit:cover;display:block}
 .scols{display:inline-flex;gap:4px;margin-inline-start:auto}
 .scols button{display:flex;gap:2px;align-items:center;justify-content:center;width:46px;height:40px;padding:0 6px;border-radius:9px;border:1.5px solid var(--line,#d9d3c7);background:transparent;cursor:pointer}
 .scols button i{flex:1;height:18px;border-radius:2px;background:#bdb6a9}
@@ -608,13 +614,13 @@ const SOURCES=[
 ];
 const PH={};
 const STEPS=['היין והבקבוק','צורת התווית','מידות והדבקה','ציור מול אותיות','נייר והדפסה','מה מציירים','האור והחוט האדום','התוצאה'];
-const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:'capsule',sFocus:[],own:'',vision:'',pz:1,px:0,py:0,paintAR:0,sHuman:'hint',sUnique:'',sPick:1,subjectText:'',title:'',code:'',lcolor:'paper',artist:'ארז אהרון',dedic:'',cut:'rect',w:90,h:110,margin:4,labeler:'auto',division:'top',typeH:30,regH:8,
+const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:'capsule',sFocus:[],own:'',vision:'',pz:1,px:0,py:0,paintAR:0,sHuman:'hint',sUnique:'',sPick:1,subjectText:'',title:'',code:'',lcolor:'paper',artist:'ארז אהרון',dedic:'',tri:[],triAR:[],cut:'rect',w:90,h:110,margin:4,labeler:'auto',division:'top',typeH:30,regH:8,
   winery:'יקב גבעת הינשוף',name:'לילה לבן',vintage:'2024',abv:'13.5',paper:'felt',print:'tbd',enh:[],exp:[],subject:'vine',light:'noon',temp:'warm',thread:'hint',detail:'medium',moment:'holiday',canvas:40,painting:'',seed:1};
 
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=62,APPDATE='03.12.2026';
+const APPVER=63,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -852,7 +858,7 @@ function artText(p,g,ink,dark,id,rev){
 function labelInner(p,g,rev,id){
   const{w,h}=p,sd=shapeD(p.cut,0,0,w,h,g.R),a=g.art,t=g.type,P=D.paper[p.paper],LC=LCOL(p)||(p.division==='darkband'?'#151412':''),dark=DARKL(LC),ink=dark?'#eadfc6':'#27231f',bgc=LC||(rev>=5?P.c:'#f8f6f1');
   if(rev<2)return`<path d="${sd}" fill="none" stroke="#fff" stroke-width=".6" stroke-dasharray="2.2 2" opacity=".65"/>`;
-  let s=`<defs><clipPath id="${id}lc"><path d="${sd}"/></clipPath>${a.round?`<clipPath id="${id}ac"><circle cx="${a.x+a.w/2}" cy="${a.y+a.h/2}" r="${a.w/2}"/></clipPath>`:a.tri?`<clipPath id="${id}ac">${[0,1,2].map(i=>{const pw=(a.w-2*a.tri)/3;return`<rect x="${a.x+i*(pw+a.tri)}" y="${a.y}" width="${pw}" height="${a.h}"/>`;}).join('')}</clipPath>`:`<clipPath id="${id}ac"><rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}"/></clipPath>`}
+  let s=`<defs><clipPath id="${id}lc"><path d="${sd}"/></clipPath>${a.round?`<clipPath id="${id}ac"><circle cx="${a.x+a.w/2}" cy="${a.y+a.h/2}" r="${a.w/2}"/></clipPath>`:a.tri?`<clipPath id="${id}ac">${triRects(a).map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/>`).join('')}</clipPath>${triRects(a).map((r,i)=>`<clipPath id="${id}t${i}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/></clipPath>`).join('')}`:`<clipPath id="${id}ac"><rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}"/></clipPath>`}
     ${rev>=5?noise(id+'pn','#8a7a5c',...P.f):''}<linearGradient id="${id}au" x2="0" y2="1"><stop stop-color="#e6c873"/><stop offset=".5" stop-color="#a8822e"/><stop offset="1" stop-color="#e0bf68"/></linearGradient></defs>`;
   s+=`<path d="${sd}" fill="${bgc}"/>`;
   if(rev>=5)s+=`<g clip-path="url(#${id}lc)"><rect width="${w}" height="${h}" filter="url(#${id}pn)" opacity=".55"/>${p.paper==='laid'?Array.from({length:Math.ceil(w/3)},(_,i)=>`<path d="M${i*3+1} 0V${h}" stroke="#a89878" stroke-width=".15" opacity=".5"/>`).join(''):''}</g>`;
@@ -863,7 +869,9 @@ function labelInner(p,g,rev,id){
       const useL=rev>=7?p.light:'north',useT=rev>=7?p.temp:'neutral',useTh=rev>=7?p.thread:'none';
       if(a.loupe&&p.painting){const full={x:0,y:0,w,h};s+=`<g opacity=".16">${paintImg(p,full)}</g><circle cx="${a.x+a.w/2}" cy="${a.y+a.h/2}" r="${a.w/2+.9}" fill="${bgc}"/>`;}
       if(a.frame)s+=`<rect x="${a.x-2.2}" y="${a.y-2.2}" width="${a.w+4.4}" height="${a.h+4.4}" fill="${dark?'#00000033':'#ffffff66'}" stroke="url(#${id}au)" stroke-width=".35"/>`;
-      s+=`<g clip-path="url(#${id}ac)">${p.painting?(a.loupe?paintImg(Object.assign({},p,{pz:(p.pz||1)*2.4}),a):paintImg(p,a)):`<svg x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${painting(p.subject,useL,useT,useTh,id+'p')}</svg>`}${rev>=5&&p.enh.includes('uv')?`<path d="M${a.x+a.w*.1} ${a.y}L${a.x+a.w*.4} ${a.y}L${a.x+a.w*.15} ${a.y+a.h}L${a.x-a.w*.15} ${a.y+a.h}Z" fill="#fff" opacity=".1"/>`:''}</g>`;
+      if(a.tri&&p.painting&&(p.tri||[]).some(Boolean)){const rs=triRects(a);
+        s+=rs.map((r,i)=>{const k=2-i,d=k?p.tri[k]:'';return`<g clip-path="url(#${id}t${i})">${d?paintImg(Object.assign({},p,{painting:d,paintAR:(p.triAR||[])[k]||1,pz:1,px:0,py:0}),r):paintImg(p,k===0?r:a)}</g>`;}).join('');}
+      else s+=`<g clip-path="url(#${id}ac)">${p.painting?(a.loupe?paintImg(Object.assign({},p,{pz:(p.pz||1)*2.4}),a):paintImg(p,a)):`<svg x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${painting(p.subject,useL,useT,useTh,id+'p')}</svg>`}${rev>=5&&p.enh.includes('uv')?`<path d="M${a.x+a.w*.1} ${a.y}L${a.x+a.w*.4} ${a.y}L${a.x+a.w*.15} ${a.y+a.h}L${a.x-a.w*.15} ${a.y+a.h}Z" fill="#fff" opacity=".1"/>`:''}</g>`;
       if(a.loupe)s+=`<circle cx="${a.x+a.w/2}" cy="${a.y+a.h/2}" r="${a.w/2}" fill="none" stroke="url(#${id}au)" stroke-width=".5"/>`;
       if(a.frame)s+=`<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width=".25"/>`;
     }else{
@@ -1011,13 +1019,27 @@ function storyText(p,i){
   return ST[f][i][0]+(f2?', וברקע '+SEC[f2]:'')+h+(p.sUnique&&p.sUnique.trim()?'. בתוך הציור: '+p.sUnique.trim():'')+'.';
 }
 function applyStory(p){const f=p.sFocus[0];if(ST[f]){p.subject=ST[f][p.sPick][1];p.subjectText=storyText(p,p.sPick);}}
+/* טריפטיך: שלושה לוחות משמאל לימין. הימני הוא הציור הראשי, ולאמצעי ולשמאלי אפשר לבחור ציור משלהם */
+function triRects(a){const pw=(a.w-2*a.tri)/3;return[0,1,2].map(i=>({x:a.x+i*(pw+a.tri),y:a.y,w:pw,h:a.h}));}
+const STUDIO=Array.from({length:13},(_,i)=>'p'+(i+1));
+function triHtml(p){const slot=S.triSlot||1,t=p.tri||[];
+  const cell=(k,lab)=>{const d=k===0?p.painting:t[k];return`<button class="tslot ${k&&slot===k?'on':''}" ${k?`data-action="trislot" data-v="${k}"`:'disabled'} aria-pressed="${k&&slot===k}"><span class="tim">${d?`<img src="${d}" alt="">`:'<i>אותו ציור</i>'}</span><small>${lab}</small></button>`;};
+  return`<div class="tribox"><h3 style="margin-top:18px">שלושה ציורים בטריפטיך</h3>
+  <p class="lead" style="margin:4px 0 8px;font-size:13.5px">הלוח הימני הוא הציור הראשי. בוחרים לוח, ואז נוגעים בציור מהרשימה. לוח בלי ציור משלו ממשיך את הציור הראשי.</p>
+  <div class="tslots">${cell(0,'לוח ימני · ראשי')}${cell(1,'לוח אמצעי')}${cell(2,'לוח שמאלי')}</div>
+  ${t[slot]?`<p class="minor"><button class="link" data-action="triclear">להחזיר את הלוח ${slot===1?'האמצעי':'השמאלי'} לציור הראשי</button></p>`:''}
+  <p class="minor" style="margin:10px 0 6px">ציורים לבחירה ללוח ${slot===1?'האמצעי':'השמאלי'}:</p>
+  <div class="tpick">${(S.uploads||[]).map(u=>`<button data-action="tripick" data-up="${u.id}" aria-label="${esc(u.name||'ציור')}"><img src="${u.thumb}" alt=""></button>`).join('')}${STUDIO.map(f=>`<button data-action="tripick" data-f="${f}" aria-label="ציור מהסטודיו"><img src="/Portal/img/${f}.jpg" alt="" loading="lazy"></button>`).join('')}</div></div>`;}
+async function triPick(e){const p=S.p,k=S.triSlot||1;let src='';
+  if(e.dataset.up){const u=(S.uploads||[]).find(x=>String(x.id)===e.dataset.up);src=u&&u.data;}else src='/Portal/img/'+e.dataset.f+'.jpg';
+  if(!src)return;try{const im=await loadImg(src),d=shrink(im,1400,.9);p.tri=(p.tri||[]).slice();p.triAR=(p.triAR||[]).slice();p.tri[k]=d;p.triAR[k]=im.width/im.height;S.photo='';persist();render(true);}catch(x){}}
 function placerStyle(p){const a=geo(p).art,b=paintBox(p,a),f=n=>(n*100).toFixed(3)+'%';return{a,b,css:`left:${f((b.x-a.x)/a.w)};top:${f((b.y-a.y)/a.h)};width:${f(b.iw/a.w)};height:${f(b.ih/a.h)}`};}
 const PLACE=p=>{if(!p.painting)return'';const{a,b,css}=placerStyle(p),still=b.ox<.5&&b.oy<.5;
   return`<div class="placebox"><h3 style="margin-top:16px">מיקום הציור בתווית</h3>
   <p class="lead" id="place-hint" style="margin:4px 0 8px;font-size:13.5px">${still?'הציור ממלא את החלון בדיוק. אפשר להגדיל אותו, ואז לגרור ולבחור איזה חלק ממנו ייראה.':'אפשר לגרור את הציור באצבע ולבחור איזה חלק ממנו ייראה בתווית.'}</p>
   <div class="placer ${a.round?'round':''}" id="placer" style="aspect-ratio:${a.w.toFixed(2)}/${a.h.toFixed(2)};width:min(100%,${Math.round(320*a.w/a.h)}px)"><img id="placer-img" src="${p.painting}" alt="הציור בתוך החלון שלו בתווית" draggable="false" style="${css}"></div>
   <div class="rng"><label for="pz">גודל</label><input type="range" id="pz" data-pz="pz" min="1" max="3" step="0.05" value="${p.pz}" dir="ltr"><output id="pz-o" class="num">×${(+p.pz).toFixed(2)}</output></div>
-  <button class="link" data-action="pzreset">חזרה לגודל המלא ולמרכז</button></div>`;};
+  <button class="link" data-action="pzreset">חזרה לגודל המלא ולמרכז</button>${p.division==='triptych'?triHtml(p):''}</div>`;};
 function updatePlacer(){const p=S.p;if(!p.painting)return;const{b,css}=placerStyle(p),im=$('placer-img');if(im)im.setAttribute('style',css);
   const mi=document.querySelector('#mock image[data-paint]');if(mi){mi.setAttribute('x',b.x);mi.setAttribute('y',b.y);mi.setAttribute('width',b.iw);mi.setAttribute('height',b.ih);}
   const h=$('place-hint');if(h)h.textContent=b.ox<.5&&b.oy<.5?'הציור ממלא את החלון בדיוק. אפשר להגדיל אותו, ואז לגרור ולבחור איזה חלק ממנו ייראה.':'אפשר לגרור את הציור באצבע ולבחור איזה חלק ממנו ייראה בתווית.';}
@@ -1437,7 +1459,7 @@ function selIds(){if(!S.selS){try{S.selS=new Set(JSON.parse(localStorage.getItem
 function saveSel(){try{localStorage.setItem(SELK,JSON.stringify([...selIds()]));}catch(e){}}
 function chk(id){if(!S.thumbs[id])return'';const on=selIds().has(id);
   return`<button class="gchk" data-action="gsel" data-id="${id}" aria-pressed="${on}" aria-label="${on?'להוריד מהבחירה':'לסמן לגלריה'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`;}
-function selBar(){const n=selIds().size;if(!n||S.view==='sel')return'';
+function selBar(){const n=selIds().size;if(!n||S.view==='sel'||S.view==='build')return'';
   return`<div class="selbar" role="region" aria-label="צילומים שנבחרו"><b>נבחרו ${n} צילומים</b><button class="link" data-action="selclear">ניקוי</button><button class="btn sm" data-action="selgo">לבנות גלריה</button></div>`;}
 function selCols(){if(!S.selCols){const v=+(localStorage.getItem('wl-selcols')||3);S.selCols=[1,2,3].includes(v)?v:3;}return S.selCols;}
 function vSel(){const ids=[...selIds()].filter(id=>S.thumbs[id]),its=ids.map(id=>S.items.find(x=>x.id===id)).filter(Boolean);
@@ -1876,7 +1898,7 @@ const ACT={
   newver:()=>{syncProject();S.hist=[];S.hsel=0;const now=Date.now(),p=clone(S.p);p.id='w'+now.toString(36);p.c=now;p.code=nextCode(p.wine);p.num=nextNum();p.title=BNAME(p.num);S.items.push({id:p.id,n:S.items.reduce((m,x)=>Math.max(m,x.n||0),0)+1,c:now,t:now,step:S.step,p:clone(p)});S.p=p;persist();render();say('נשמרה גרסה חדשה בפרויקטים, והיא הפתוחה עכשיו.');},
   realshot:()=>realShot(),engine:()=>openEngine(),clearphoto:()=>{S.photo='';render();},pv:e=>{S.pv=e.dataset.v;render(true);},
   gpdf:()=>catalogPdf(),pdfopen:()=>pdfOpen(),pdfsave:()=>pdfSave(),pdfshare:()=>pdfShare(),gtab:e=>{S.gtab=e.dataset.v;S.gmsg='';render(true);},gopen:e=>{const id=e.dataset.id;if(S.thumbs[id])pzOpen(id);else gOpen(id);},gzoom:(e,ev)=>{ev&&ev.stopPropagation();zoomOpen(e.dataset.id);},gclose:()=>{S.lb='';$('layer').innerHTML='';},
-  gsel:(e,ev)=>{if(ev)ev.stopPropagation();const id=e.dataset.id,st=selIds();st.has(id)?st.delete(id):st.add(id);saveSel();render(true);},selclear:()=>{selIds().clear();saveSel();if(S.view==='sel')nav('gallery');else render(true);},selgo:()=>nav('sel'),selcols:e=>{S.selCols=+e.dataset.v;try{localStorage.setItem('wl-selcols',S.selCols);}catch(x){}render(true);},pzopen:e=>pzOpen(e.dataset.id),pzclose:()=>{$('layer').innerHTML='';},pzedit:e=>{$('layer').innerHTML='';ACT.edit({dataset:{id:e.dataset.id}});},
+  gsel:(e,ev)=>{if(ev)ev.stopPropagation();const id=e.dataset.id,st=selIds();st.has(id)?st.delete(id):st.add(id);saveSel();render(true);},selclear:()=>{selIds().clear();saveSel();if(S.view==='sel')nav('gallery');else render(true);},selgo:()=>nav('sel'),trislot:e=>{S.triSlot=+e.dataset.v;render(true);},tripick:e=>triPick(e),triclear:()=>{const k=S.triSlot||1;S.p.tri=(S.p.tri||[]).slice();S.p.tri[k]='';S.photo='';persist();render(true);},selcols:e=>{S.selCols=+e.dataset.v;try{localStorage.setItem('wl-selcols',S.selCols);}catch(x){}render(true);},pzopen:e=>pzOpen(e.dataset.id),pzclose:()=>{$('layer').innerHTML='';},pzedit:e=>{$('layer').innerHTML='';ACT.edit({dataset:{id:e.dataset.id}});},
   pzdel:e=>{const b=$('pzdel'),id=e.dataset.id;if(b&&b.classList.contains('ask')){$('layer').innerHTML='';S.delId=id;ACT.del({dataset:{id}});}else if(b){b.classList.add('ask');b.textContent='למחוק באמת?';setTimeout(()=>{if(b.isConnected){b.classList.remove('ask');b.textContent='למחוק';}},4000);}},
   gedit:e=>{const id=e.dataset.id;S.lb='';$('layer').innerHTML='';ACT.edit({dataset:{id}});},gshare:e=>gShare(e.dataset.id),
   gdel:e=>{const id=e.dataset.id;if(S.lbDel){S.lbDel=false;gDelete(id);}else{S.lbDel=true;const x=$('lb-del');if(x)x.textContent='למחוק באמת?';setTimeout(()=>{S.lbDel=false;const y=$('lb-del');if(y)y.textContent='מחיקה';},4000);}},
