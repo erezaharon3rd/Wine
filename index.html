@@ -405,6 +405,11 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);bord
 .selbar{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;display:flex;gap:8px;align-items:center;background:var(--ink);color:#fff;border-radius:14px;padding:8px 10px 8px 8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .selbar b{flex:1;font-size:14.5px;padding-inline-start:6px}.selbar .btn{background:#fff;color:var(--ink);border-color:#fff;min-height:40px}.selbar .link{color:#fff;font-size:13.5px}
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.scols{display:inline-flex;gap:4px;margin-inline-start:auto}
+.scols button{display:flex;gap:2px;align-items:center;justify-content:center;width:46px;height:40px;padding:0 6px;border-radius:9px;border:1.5px solid var(--line,#d9d3c7);background:transparent;cursor:pointer}
+.scols button i{flex:1;height:18px;border-radius:2px;background:#bdb6a9}
+.scols button[aria-pressed="true"]{border-color:var(--ink)}.scols button[aria-pressed="true"] i{background:var(--ink)}
+.sgrid .scell small{font-size:12.5px}
 .scell{display:flex;flex-direction:column;gap:4px}
 .scell .sim{display:block;width:100%;aspect-ratio:3/4;padding:0;border:0;border-radius:8px;overflow:hidden;background:#e9e6df;cursor:zoom-in}
 .scell .sim img{width:100%;height:100%;object-fit:cover;display:block}
@@ -609,7 +614,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=57,APPDATE='03.12.2026';
+const APPVER=58,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1409,10 +1414,12 @@ function chk(id){if(!S.thumbs[id])return'';const on=selIds().has(id);
   return`<button class="gchk" data-action="gsel" data-id="${id}" aria-pressed="${on}" aria-label="${on?'להוריד מהבחירה':'לסמן לגלריה'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`;}
 function selBar(){const n=selIds().size;if(!n||S.view==='sel')return'';
   return`<div class="selbar" role="region" aria-label="צילומים שנבחרו"><b>נבחרו ${n} צילומים</b><button class="link" data-action="selclear">ניקוי</button><button class="btn sm" data-action="selgo">לבנות גלריה</button></div>`;}
+function selCols(){if(!S.selCols){const v=+(localStorage.getItem('wl-selcols')||3);S.selCols=[1,2,3].includes(v)?v:3;}return S.selCols;}
 function vSel(){const ids=[...selIds()].filter(id=>S.thumbs[id]),its=ids.map(id=>S.items.find(x=>x.id===id)).filter(Boolean);
   return`<h2>הגלריה שבחרת</h2><p class="lead">נגיעה בצילום פותחת אותו על כל המסך. שתי אצבעות מגדילות, ונגיעה כפולה מגדילה או מחזירה.</p>
-  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn alt sm" data-action="nav" data-v="gallery">חזרה לגלריה</button><button class="link" data-action="selclear">לנקות את הבחירה</button></div>
-  ${its.length?`<div class="sgrid">${its.map(it=>`<div class="scell"><button class="sim" data-action="pzopen" data-id="${it.id}" aria-label="להגדיל את ${esc(it.p.title||it.p.name)}"><img src="${S.thumbs[it.id]}" alt=""></button>
+  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn alt sm" data-action="nav" data-v="gallery">חזרה לגלריה</button><button class="link" data-action="selclear">לנקות את הבחירה</button>
+    <span class="scols" role="group" aria-label="כמה בשורה">${[1,2,3].map(n=>`<button data-action="selcols" data-v="${n}" aria-pressed="${selCols()===n}" aria-label="${n} בשורה">${'<i></i>'.repeat(n)}</button>`).join('')}</span></div>
+  ${its.length?`<div class="sgrid" style="grid-template-columns:repeat(${selCols()},1fr);gap:${selCols()===1?14:selCols()===2?10:6}px">${its.map(it=>`<div class="scell"><button class="sim" data-action="pzopen" data-id="${it.id}" aria-label="להגדיל את ${esc(it.p.title||it.p.name)}"><img src="${S.thumbs[it.id]}" alt=""></button>
     <small>${esc(it.p.title||it.p.name)}</small>
     <span class="sact"><button data-action="edit" data-id="${it.id}">לערוך</button><button data-action="del" data-id="${it.id}" class="${S.delId===it.id?'ask':''}">${S.delId===it.id?'למחוק?':'למחוק'}</button></span></div>`).join('')}</div>`
     :`<p class="lead">אין צילומים מסומנים. מסמנים צילומים בגלריה או ברשימת הפרויקטים.</p>`}`;}
@@ -1824,7 +1831,7 @@ const ACT={
   newver:()=>{syncProject();S.hist=[];S.hsel=0;const now=Date.now(),p=clone(S.p);p.id='w'+now.toString(36);p.c=now;p.code=nextCode(p.wine);p.num=nextNum();p.title=BNAME(p.num);S.items.push({id:p.id,n:S.items.reduce((m,x)=>Math.max(m,x.n||0),0)+1,c:now,t:now,step:S.step,p:clone(p)});S.p=p;persist();render();say('נשמרה גרסה חדשה בפרויקטים, והיא הפתוחה עכשיו.');},
   realshot:()=>realShot(),engine:()=>openEngine(),clearphoto:()=>{S.photo='';render();},pv:e=>{S.pv=e.dataset.v;render(true);},
   gpdf:()=>catalogPdf(),pdfopen:()=>pdfOpen(),pdfsave:()=>pdfSave(),pdfshare:()=>pdfShare(),gtab:e=>{S.gtab=e.dataset.v;S.gmsg='';render(true);},gopen:e=>{const id=e.dataset.id;if(S.thumbs[id])pzOpen(id);else gOpen(id);},gzoom:(e,ev)=>{ev&&ev.stopPropagation();zoomOpen(e.dataset.id);},gclose:()=>{S.lb='';$('layer').innerHTML='';},
-  gsel:(e,ev)=>{if(ev)ev.stopPropagation();const id=e.dataset.id,st=selIds();st.has(id)?st.delete(id):st.add(id);saveSel();render(true);},selclear:()=>{selIds().clear();saveSel();if(S.view==='sel')nav('gallery');else render(true);},selgo:()=>nav('sel'),pzopen:e=>pzOpen(e.dataset.id),pzclose:()=>{$('layer').innerHTML='';},pzedit:e=>{$('layer').innerHTML='';ACT.edit({dataset:{id:e.dataset.id}});},
+  gsel:(e,ev)=>{if(ev)ev.stopPropagation();const id=e.dataset.id,st=selIds();st.has(id)?st.delete(id):st.add(id);saveSel();render(true);},selclear:()=>{selIds().clear();saveSel();if(S.view==='sel')nav('gallery');else render(true);},selgo:()=>nav('sel'),selcols:e=>{S.selCols=+e.dataset.v;try{localStorage.setItem('wl-selcols',S.selCols);}catch(x){}render(true);},pzopen:e=>pzOpen(e.dataset.id),pzclose:()=>{$('layer').innerHTML='';},pzedit:e=>{$('layer').innerHTML='';ACT.edit({dataset:{id:e.dataset.id}});},
   pzdel:e=>{const b=$('pzdel'),id=e.dataset.id;if(b&&b.classList.contains('ask')){$('layer').innerHTML='';S.delId=id;ACT.del({dataset:{id}});}else if(b){b.classList.add('ask');b.textContent='למחוק באמת?';setTimeout(()=>{if(b.isConnected){b.classList.remove('ask');b.textContent='למחוק';}},4000);}},
   gedit:e=>{const id=e.dataset.id;S.lb='';$('layer').innerHTML='';ACT.edit({dataset:{id}});},gshare:e=>gShare(e.dataset.id),
   gdel:e=>{const id=e.dataset.id;if(S.lbDel){S.lbDel=false;gDelete(id);}else{S.lbDel=true;const x=$('lb-del');if(x)x.textContent='למחוק באמת?';setTimeout(()=>{S.lbDel=false;const y=$('lb-del');if(y)y.textContent='מחיקה';},4000);}},
