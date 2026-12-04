@@ -614,7 +614,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=60,APPDATE='03.12.2026';
+const APPVER=61,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1421,7 +1421,7 @@ function vGallery(){
     ${S.pdfBusy?`<p class="gpdf-msg minor">${esc(S.gmsg||'')}</p>`:''}
     ${S.pdf&&!S.pdfBusy?`<div class="pdfcard"><div><b>הקטלוג מוכן</b><small>${esc(S.pdf.name)} · ${(S.pdf.size/1048576).toFixed(1)}MB · הקובץ ירד למכשיר</small></div><div class="pdfbtns"><button class="btn sm" data-action="pdfopen">לפתוח</button><button class="btn alt sm" data-action="pdfsave">להוריד שוב</button><button class="btn alt sm" data-action="pdfshare">לשתף</button></div></div>`:''}</div>`:''}
   <div class="tabs ctabs" role="tablist" aria-label="סוג היין">${cats.map(c=>`<button role="tab" aria-selected="${c[0]===cur}" data-action="gtab" data-v="${c[0]}">${c[1]} <span class="num gcount">${S.items.filter(it=>gcat(it.p)===c[0]).length}</span></button>`).join('')}</div>
-  ${list.length?`<div class="ggrid">${list.map(it=>`<div class="gcell" role="button" tabindex="0" data-action="gopen" data-id="${it.id}" aria-label="לפתוח את ${esc(it.p.title||it.p.name)}, ${esc(it.p.winery)}">${chk(it.id)}${S.thumbs[it.id]?`<img src="${S.thumbs[it.id]}" alt="">`:`<span class="gmock">${scene(it.p,8,'g'+it.id)}</span><i class="gtag">הדמיה</i>`}<span class="gcode num">${esc(it.p.code||'')}</span><span class="gcap"><b>${esc(it.p.title||it.p.name)}</b><small>${it.p.title?esc(it.p.name)+' · ':''}${esc(it.p.winery)}</small></span>${it.p.painting?`<button class="gzoom" data-action="gzoom" data-id="${it.id}" aria-label="להציג את הציור המקורי">${ICO.zoom}</button>`:''}</div>`).join('')}</div>`
+  ${list.length?`<div class="ggrid">${list.map(it=>`<div class="gcell" role="button" tabindex="0" data-action="gopen" data-id="${it.id}" aria-label="לפתוח את ${esc(it.p.title||it.p.name)}, ${esc(it.p.winery)}">${chk(it.id)}${S.thumbs[it.id]?`<img src="${S.thumbs[it.id]}" data-full="${it.id}" alt="">`:`<span class="gmock">${scene(it.p,8,'g'+it.id)}</span><i class="gtag">הדמיה</i>`}<span class="gcode num">${esc(it.p.code||'')}</span><span class="gcap"><b>${esc(it.p.title||it.p.name)}</b><small>${it.p.title?esc(it.p.name)+' · ':''}${esc(it.p.winery)}</small></span>${it.p.painting?`<button class="gzoom" data-action="gzoom" data-id="${it.id}" aria-label="להציג את הציור המקורי">${ICO.zoom}</button>`:''}</div>`).join('')}</div>`
     :`<p class="lead">עוד אין כאן עיצובים מהסוג הזה.</p>`}
   ${canShoot()&&miss?`<div class="gbatch"><p>ל־${miss} עיצובים עוד אין צילום אמיתי, ובינתיים מוצגת ההדמיה.</p>${(()=>{const t=list.filter(it=>!S.thumbs[it.id]),c=cats.find(x=>x[0]===cur)[1];return t.length?`<button class="btn sm" data-action="gcont" data-v="${cur}">להמשיך לצלם רק את מה שלא צולם ב${c} (${t.length})</button><p class="minor">מצלם לפי הסדר, מהראשון שעוד אין לו צילום. מה שכבר צולם לא מצולם שוב.</p>`:'';})()}<button class="btn alt sm" data-action="gshootall">לצלם את כל מה שלא צולם, בכל הסוגים</button>${S.gshootAsk?`<p class="minor">${miss} צילומים ב־${HQ()}. כל צילום נספר בחשבון Google ולוקח עד דקה. <button class="link" data-action="gshootall" data-go="1">כן, להתחיל</button></p>`:''}</div>`:''}`;
 }
@@ -1444,7 +1444,7 @@ function vSel(){const ids=[...selIds()].filter(id=>S.thumbs[id]),its=ids.map(id=
   return`<h2>הגלריה שבחרת</h2><p class="lead">נגיעה בצילום פותחת אותו על כל המסך. שתי אצבעות מגדילות, ונגיעה כפולה מגדילה או מחזירה.</p>
   <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn alt sm" data-action="nav" data-v="gallery">חזרה לגלריה</button><button class="link" data-action="selclear">לנקות את הבחירה</button>
     <span class="scols" role="group" aria-label="כמה בשורה">${[1,2,3].map(n=>`<button data-action="selcols" data-v="${n}" aria-pressed="${selCols()===n}" aria-label="${n} בשורה">${'<i></i>'.repeat(n)}</button>`).join('')}</span></div>
-  ${its.length?`<div class="sgrid" style="grid-template-columns:repeat(${selCols()},1fr);gap:${selCols()===1?14:selCols()===2?10:6}px">${its.map(it=>`<div class="scell"><button class="sim" data-action="pzopen" data-id="${it.id}" aria-label="להגדיל את ${esc(it.p.title||it.p.name)}"><img src="${S.thumbs[it.id]}" alt=""></button>
+  ${its.length?`<div class="sgrid" style="grid-template-columns:repeat(${selCols()},1fr);gap:${selCols()===1?14:selCols()===2?10:6}px">${its.map(it=>`<div class="scell"><button class="sim" data-action="pzopen" data-id="${it.id}" aria-label="להגדיל את ${esc(it.p.title||it.p.name)}"><img src="${S.thumbs[it.id]}" data-full="${it.id}" alt=""></button>
     <small>${esc(it.p.title||it.p.name)}</small>
     <span class="sact"><button data-action="edit" data-id="${it.id}">לערוך</button><button data-action="del" data-id="${it.id}" class="${S.delId===it.id?'ask':''}">${S.delId===it.id?'למחוק?':'למחוק'}</button></span></div>`).join('')}</div>`
     :`<p class="lead">אין צילומים מסומנים. מסמנים צילומים בגלריה או ברשימת הפרויקטים.</p>`}`;}
@@ -1468,6 +1468,16 @@ async function pzOpen(id){const it=S.items.find(x=>x.id===id);if(!it)return;
   box.addEventListener('wheel',e=>{e.preventDefault();zoomAt(sc*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY);},{passive:false});
   window.addEventListener('resize',fit,{once:true});
   const full=await gFull(id);if(full&&$('pzi')===im){im.onload=fit;im.src=full;}}
+/* בכל מקום שמוצג צילום של בקבוק: קודם התמונה הקטנה, ומיד כשהיא על המסך מחליפים לקובץ המלא של הצילום */
+const FULLC=new Map();
+async function fullUrl(id){const key=id+'|'+String(S.thumbs[id]||'').slice(-32);if(FULLC.has(key))return FULLC.get(key);
+  const d=await gFull(id);if(!d)return'';let u=d;try{const b=await (await fetch(d)).blob();u=URL.createObjectURL(b);}catch(e){}
+  FULLC.set(key,u);if(FULLC.size>60){const[k,v]=FULLC.entries().next().value;FULLC.delete(k);if(String(v).startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(v),30000);}return u;}
+let IO=null;
+function upgradeImgs(){const els=document.querySelectorAll('img[data-full]:not([data-up])');if(!els.length)return;
+  if(!IO&&'IntersectionObserver'in window)IO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;IO.unobserve(e.target);upOne(e.target);}),{rootMargin:'300px'});
+  els.forEach(el=>{el.dataset.up='1';IO?IO.observe(el):upOne(el);});}
+async function upOne(el){const u=await fullUrl(el.dataset.full);if(!u||!el.isConnected)return;const im=new Image();im.onload=()=>{if(el.isConnected)el.src=u;};im.src=u;}
 async function gFull(id){const h=await readHist(id);return h[0]?h[0].data:'';}
 async function gOpen(id){const it=S.items.find(x=>x.id===id);if(!it)return;S.lb=id;S.lbDel=false;
   const draw=src=>{$('layer').innerHTML=`<div class="lb" role="dialog" aria-modal="true" aria-label="${esc(it.p.name)}">
@@ -1700,7 +1710,7 @@ function header(){
 function itemsHtml(max){
   if(!S.items.length)return`<p class="lead">עוד אין פרויקטים. כל תווית נשמרת כאן אוטומטית מהרגע שמתחילים לבחור.</p>`;
   return[...S.items].sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,max||999).map(it=>{const st=it.step||8,cur=it.id===S.p.id&&S.started;
-    return`<div class="item ${cur?'cur':''}">${chk(it.id)}<button class="open" data-action="edit" data-id="${it.id}" aria-label="להמשיך בתווית ${esc(pname(it.c||it.t))}">${S.thumbs[it.id]?`<img class="pthumb" src="${S.thumbs[it.id]}" alt="להגדלה" data-action="pzopen" data-id="${it.id}" style="cursor:zoom-in">`:scene(it.p,st,'i'+it.id)}<span class="meta"><b class="${it.p.title?'':'num'}">${it.p.code?`<span class="num icode">${esc(it.p.code)}</span>`:''}${it.p.title?esc(it.p.title):pname(it.c||it.t)}</b><small>${esc(it.p.name)}, ${esc(it.p.winery)}</small><small>שלב ${st} מתוך 8${cur?' · פתוחה עכשיו':''}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mini">${canShoot()?`<button data-action="pshoot" data-id="${it.id}">${S.thumbs[it.id]?'צילום חדש':'לצלם'}</button>`:''}<button data-action="dup" data-id="${it.id}">לשכפל</button><button data-action="del" data-id="${it.id}" class="${S.delId===it.id?'ask':''}">${S.delId===it.id?'למחוק?':'מחיקה'}</button></span></div>`;}).join('');
+    return`<div class="item ${cur?'cur':''}">${chk(it.id)}<button class="open" data-action="edit" data-id="${it.id}" aria-label="להמשיך בתווית ${esc(pname(it.c||it.t))}">${S.thumbs[it.id]?`<img class="pthumb" src="${S.thumbs[it.id]}" data-full="${it.id}" alt="להגדלה" data-action="pzopen" data-id="${it.id}" style="cursor:zoom-in">`:scene(it.p,st,'i'+it.id)}<span class="meta"><b class="${it.p.title?'':'num'}">${it.p.code?`<span class="num icode">${esc(it.p.code)}</span>`:''}${it.p.title?esc(it.p.title):pname(it.c||it.t)}</b><small>${esc(it.p.name)}, ${esc(it.p.winery)}</small><small>שלב ${st} מתוך 8${cur?' · פתוחה עכשיו':''}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mini">${canShoot()?`<button data-action="pshoot" data-id="${it.id}">${S.thumbs[it.id]?'צילום חדש':'לצלם'}</button>`:''}<button data-action="dup" data-id="${it.id}">לשכפל</button><button data-action="del" data-id="${it.id}" class="${S.delId===it.id?'ask':''}">${S.delId===it.id?'למחוק?':'מחיקה'}</button></span></div>`;}).join('');
 }
 function vHome(){
   const how=[['בוחרים','יין, בקבוק, צורת תווית ונייר'],['מוסיפים ציור','מעלים ציור, או מתארים את מה שבדמיון'],['מקבלים','צילום של הבקבוק ובריף מדויק להדפסה']];
@@ -1789,7 +1799,7 @@ function footer(){
 }
 function render(keep){
   const f=keep&&document.activeElement?document.activeElement.id:null;
-  uid=0;header();
+  uid=0;header();setTimeout(upgradeImgs,0);
   $('view').innerHTML={sel:vSel,home:vHome,build:vBuild,gallery:vGallery,saved:()=>`<h2>פרויקטים</h2><p class="lead">כל תווית נשמרת אוטומטית עם השלב שבו עצרתם. "להמשיך" מחזיר בדיוק לשם.</p><button class="btn wide" data-action="newproj" style="margin-bottom:6px">+ תווית חדשה</button><button class="btn alt wide sm" data-action="nofset" style="margin-bottom:6px" ${S.nofBusy?'disabled':''}>${S.nofBusy?'מכינים…':'סדרת NOF: 12 בקבוקים (אדום, לבן, רוזה)'}</button><button class="btn alt wide sm" data-action="artsamples" style="margin-bottom:6px" ${S.artBusy?'disabled':''}>${S.artBusy?'מכינים…':'להוסיף 4 דוגמאות אומנותיות'}</button>${(()=>{const n=S.items.filter(it=>!S.thumbs[it.id]).length;return canShoot()&&n?`<button class="btn alt wide" data-action="pcont" style="margin-bottom:6px">להמשיך לצלם את מה שלא צולם (${n})</button>${S.gmsg?`<p class="note" role="status">${esc(S.gmsg)}</p>`:''}`:'';})()}${itemsHtml()}<div class="sec"><h2>הציורים שלכם</h2><p class="lead" style="font-size:13.5px">הציורים משותפים לכל הפרויקטים ותמיד זמינים לבחירה. אפשר להעלות עד 20 בבת אחת.</p>${UPALL()}${S.note&&S.view==='saved'?`<p class="lead" style="font-size:13.5px">${esc(S.note)}</p>`:''}${S.uploads.length?uploadsHtml():'<p class="lead">עוד לא הועלו ציורים.</p>'}</div>`}[S.view]()+selBar();
   footer();
   if(f&&$(f))$(f).focus({preventScroll:true});
