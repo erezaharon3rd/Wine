@@ -385,7 +385,8 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);bord
 .hth.on{border:2px solid var(--btn)}
 .hth.old img{opacity:.55}
 .hth i{position:absolute;inset:auto 0 0 0;font-style:normal;font-size:9.5px;line-height:1.2;background:rgba(0,0,0,.55);color:#fff;padding:2px 3px;text-align:center}
-.pthumb{width:56px;height:70px;object-fit:cover;border-radius:8px;flex:none;display:block}
+.pthumb{width:168px;height:210px;object-fit:cover;border-radius:8px;flex:none;display:block}
+.item .open{justify-content:center;position:relative}.item .open .chev{position:absolute;inset-inline-end:6px;top:50%;margin-top:-9px}.item .open>svg:not(.chev){width:168px!important;height:210px!important;flex:none}
 .hero img{display:block;width:100%;height:240px;object-fit:contain;background:var(--surface);border-radius:var(--rad-s);border:1px solid var(--line)}
 
 .ctabs{align-items:center;gap:22px;margin:6px 0 14px}
@@ -630,7 +631,7 @@ const DEF={wine:'red',bottle:'bordeaux',glass:'antique',capsule:'black',closure:
 /* ═════════ 2. Diagnosis questions (20 × 6) ═════════ */
 const P6=(sub,l,t,th)=>`P:${sub},${l},${t},${th}`;
 /* ═════════ 3. Store ═════════ */
-const APPVER=69,APPDATE='03.12.2026';
+const APPVER=70,APPDATE='03.12.2026';
 const KD='wl-draft-v2',KI='wl-items-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={view:'home',step:1,p:clone(DEF),started:false,shot:false,b:{q:0,best:{},worst:{},flag:[]},props:[],sel:0,items:[],caps:{},from:''};
@@ -1767,7 +1768,7 @@ function header(){
 function itemsHtml(max){
   if(!S.items.length)return`<p class="lead">עוד אין פרויקטים. כל תווית נשמרת כאן אוטומטית מהרגע שמתחילים לבחור.</p>`;
   return[...S.items].sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,max||999).map(it=>{const st=it.step||8,cur=it.id===S.p.id&&S.started;
-    return`<div class="item ${cur?'cur':''}">${chk(it.id)}<button class="open" data-action="edit" data-id="${it.id}" aria-label="להמשיך בתווית ${esc(pname(it.c||it.t))}">${S.thumbs[it.id]?`<img class="pthumb" src="${S.thumbs[it.id]}" data-full="${it.id}" alt="להגדלה" data-action="pzopen" data-id="${it.id}" style="cursor:zoom-in">`:scene(it.p,st,'i'+it.id)}<span class="meta"><b class="${it.p.title?'':'num'}">${it.p.code?`<span class="num icode">${esc(it.p.code)}</span>`:''}${it.p.title?esc(it.p.title):pname(it.c||it.t)}</b><small>${esc(it.p.name)}, ${esc(it.p.winery)}</small><small>שלב ${st} מתוך 8${cur?' · פתוחה עכשיו':''}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mini">${canShoot()?`<button data-action="pshoot" data-id="${it.id}">${S.thumbs[it.id]?'צילום חדש':'לצלם'}</button>`:''}<button data-action="dup" data-id="${it.id}">לשכפל</button><button data-action="del" data-id="${it.id}" class="${S.delId===it.id?'ask':''}">${S.delId===it.id?'למחוק?':'מחיקה'}</button></span></div>`;}).join('');
+    return`<div class="item ${cur?'cur':''}">${chk(it.id)}<button class="open" data-action="edit" data-id="${it.id}" aria-label="להמשיך בתווית ${esc(pname(it.c||it.t))}">${S.thumbs[it.id]?`<img class="pthumb" src="${S.thumbs[it.id]}" data-full="${it.id}" alt="להגדלה" data-action="pzopen" data-id="${it.id}" style="cursor:zoom-in">`:scene(it.p,st,'i'+it.id)}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mini">${canShoot()?`<button data-action="pshoot" data-id="${it.id}">${S.thumbs[it.id]?'צילום חדש':'לצלם'}</button>`:''}<button data-action="dup" data-id="${it.id}">לשכפל</button><button data-action="del" data-id="${it.id}" class="${S.delId===it.id?'ask':''}">${S.delId===it.id?'למחוק?':'מחיקה'}</button></span></div>`;}).join('');
 }
 function vHome(){
   const how=[['בוחרים','יין, בקבוק, צורת תווית ונייר'],['מוסיפים ציור','מעלים ציור, או מתארים את מה שבדמיון'],['מקבלים','צילום של הבקבוק ובריף מדויק להדפסה']];
